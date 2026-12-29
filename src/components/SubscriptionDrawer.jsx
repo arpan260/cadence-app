@@ -254,7 +254,7 @@ export default function SubscriptionDrawer({
                       </div>
                       <div>
                         <dt className="text-[10px] text-gray-500">Payment method</dt>
-                        <dd className="mt-1 text-[11px] font-semibold text-gray-800">Visa ending in 4242</dd>
+                        <dd className="mt-1 text-[11px] font-semibold text-gray-800">Auto-pay active</dd>
                       </div>
                     </dl>
                   </>
@@ -293,7 +293,7 @@ export default function SubscriptionDrawer({
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gray-50 text-[9px] font-semibold text-gray-500">{String(index + 1).padStart(2, "0")}</span>
                       <div className="min-w-0 flex-1">
                         <p className="text-[11px] font-medium text-gray-800">{formatDate(invoice.date)}</p>
-                        <p className="mt-0.5 text-[9px] text-gray-400">Paid · Visa ending in 4242</p>
+                        <p className="mt-0.5 text-[9px] text-gray-400">Paid · Auto-pay active</p>
                       </div>
                       <span className="text-[11px] font-semibold text-gray-800">{formatCurrency(invoice.amount)}</span>
                       <button onClick={notifyReceipt} className="rounded-md p-1.5 text-gray-400 transition hover:bg-indigo-50 hover:text-indigo-600" aria-label={`Download receipt for ${formatDate(invoice.date)}`}>
