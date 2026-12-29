@@ -70,7 +70,7 @@ export default function Sidebar({ activePage, activeCount, userName, userEmail, 
         </div>
 
         <div className="mt-auto px-3 pb-3">
-          <button className="mb-3 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-xs font-medium text-gray-500 hover:bg-gray-50 hover:text-gray-800">
+          <button type="button" onClick={() => window.alert("Cadence Help & Shortcuts:\n• Press Ctrl+K (or Cmd+K) to search subscriptions\n• Click any subscription row to edit, pause, or delete\n• Need support? Email support@cadence.app")} className="mb-3 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-xs font-medium text-gray-500 hover:bg-gray-50 hover:text-gray-800">
             <CircleHelp size={16} /> Help &amp; support
           </button>
           <InstallAppButton install={install} />
