@@ -2,7 +2,7 @@
 
 Cadence helps individuals and teams see recurring costs clearly. Track subscription details, plan for renewals, and understand spending by category in a clean, responsive workspace.
 
-**Live demo:** [Cadence on Vercel](https://vercel.app)
+**Live demo:** [Cadence on Vercel](https://cadence-app-orpin.vercel.app/)
 
 ## Features
 
