@@ -1,0 +1,283 @@
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { AlertCircle, LoaderCircle, RefreshCw } from "lucide-react";
+import AddSubscriptionModal from "./components/AddSubscriptionModal.jsx";
+import AuthPage from "./components/AuthPage.jsx";
+import Overview from "./components/Overview.jsx";
+import PlaceholderPage from "./components/PlaceholderPage.jsx";
+import Sidebar from "./components/Sidebar.jsx";
+import SubscriptionDrawer from "./components/SubscriptionDrawer.jsx";
+import TopHeader from "./components/TopHeader.jsx";
+import { initialSubscriptions, categoryTotals, getActiveCount, getMonthlySpend, getTrialCount, getUpcomingRenewalSummary } from "./data/subscriptions.js";
+import { createSampleSubscriptions, createSubscription as insertSubscription, deleteSubscription as removeSubscription, fetchSubscriptions, updateSubscription as persistSubscription } from "./lib/subscriptionsApi.js";
+import { isSupabaseConfigured, supabase } from "./lib/supabase.js";
+
+export default function App() {
+  const [page, setPage] = useState("Overview");
+  const [subscriptions, setSubscriptions] = useState([]);
+  const [search, setSearch] = useState("");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [selectedSubscriptionId, setSelectedSubscriptionId] = useState(null);
+  const [session, setSession] = useState(null);
+  const [authLoading, setAuthLoading] = useState(isSupabaseConfigured);
+  const [authError, setAuthError] = useState("");
+  const [subscriptionsLoading, setSubscriptionsLoading] = useState(false);
+  const [subscriptionsLoadError, setSubscriptionsLoadError] = useState(false);
+  const [retryFetch, setRetryFetch] = useState(0);
+  const [sampleLoading, setSampleLoading] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const [requestError, setRequestError] = useState("");
+
+  const userId = session?.user?.id;
+  const userEmail = session?.user?.email ?? "";
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return undefined;
+
+    let active = true;
+    const { data: { subscription: authSubscription } } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      if (!active) return;
+      setSession(nextSession);
+      setAuthError("");
+      setRequestError("");
+      setAuthLoading(false);
+    });
+
+    supabase.auth.getSession().then(({ data, error }) => {
+      if (!active) return;
+      if (error) setAuthError(error.message);
+      setSession(data.session);
+      setAuthLoading(false);
+    }).catch((error) => {
+      if (!active) return;
+      setAuthError(error.message || "Could not restore your session.");
+      setAuthLoading(false);
+    });
+
+    return () => {
+      active = false;
+      authSubscription.unsubscribe();
+    };
+  }, []);
+
+  useEffect(() => {
+    let active = true;
+    if (!userId) {
+      setSubscriptions([]);
+      setSelectedSubscriptionId(null);
+      setSubscriptionsLoadError(false);
+      setSubscriptionsLoading(false);
+      return () => { active = false; };
+    }
+
+    setSubscriptions([]);
+    setSelectedSubscriptionId(null);
+    setSubscriptionsLoadError(false);
+    setSubscriptionsLoading(true);
+    setRequestError("");
+
+    fetchSubscriptions(userId).then((data) => {
+      if (!active) return;
+      setSubscriptions(data);
+    }).catch((error) => {
+      if (!active) return;
+      setSubscriptionsLoadError(true);
+      setRequestError(`Could not load subscriptions: ${error.message || "Please try again."}`);
+    }).finally(() => {
+      if (active) setSubscriptionsLoading(false);
+    });
+
+    return () => { active = false; };
+  }, [userId, retryFetch]);
+
+  const monthlySpend = useMemo(() => getMonthlySpend(subscriptions), [subscriptions]);
+  const activeCount = useMemo(() => getActiveCount(subscriptions), [subscriptions]);
+  const trialCount = useMemo(() => getTrialCount(subscriptions), [subscriptions]);
+  const categoryBreakdown = useMemo(() => categoryTotals(subscriptions), [subscriptions]);
+  const upcoming = useMemo(() => getUpcomingRenewalSummary(subscriptions), [subscriptions]);
+  const selectedSubscription = subscriptions.find((subscription) => subscription.id === selectedSubscriptionId) ?? null;
+
+  const closeDrawer = useCallback(() => setSelectedSubscriptionId(null), []);
+  const closeModal = useCallback(() => setModalOpen(false), []);
+  const closeSidebar = useCallback(() => setSidebarOpen(false), []);
+
+  const addSubscription = async (subscription) => {
+    if (!userId) throw new Error("Sign in again before adding a subscription.");
+    setRequestError("");
+    try {
+      const saved = await insertSubscription(userId, subscription);
+      setSubscriptions((current) => [...current, { ...saved, isUpcoming: true, isNew: true }]);
+    } catch (error) {
+      setRequestError(`Could not add subscription: ${error.message || "Please try again."}`);
+      throw error;
+    }
+  };
+
+  const updateSubscription = async (id, updates) => {
+    if (!userId) throw new Error("Sign in again before updating a subscription.");
+    const previous = subscriptions.find((subscription) => subscription.id === id);
+    if (!previous) throw new Error("This subscription is no longer available.");
+
+    setRequestError("");
+    setSubscriptions((current) => current.map((subscription) =>
+      subscription.id === id ? { ...subscription, ...updates } : subscription
+    ));
+
+    try {
+      const saved = await persistSubscription(userId, id, updates);
+      setSubscriptions((current) => current.map((subscription) =>
+        subscription.id === id ? { ...saved, isNew: previous.isNew } : subscription
+      ));
+    } catch (error) {
+      setSubscriptions((current) => current.map((subscription) =>
+        subscription.id === id ? previous : subscription
+      ));
+      setRequestError(`Could not update subscription: ${error.message || "Please try again."}`);
+      throw error;
+    }
+  };
+
+  const toggleSubscriptionStatus = (id) => {
+    const subscription = subscriptions.find((item) => item.id === id);
+    if (!subscription) return Promise.reject(new Error("This subscription is no longer available."));
+    return updateSubscription(id, { status: subscription.status === "Paused" ? "Active" : "Paused" });
+  };
+
+  const toggleReminder = (id) => {
+    const subscription = subscriptions.find((item) => item.id === id);
+    if (!subscription) return Promise.reject(new Error("This subscription is no longer available."));
+    return updateSubscription(id, { reminderEnabled: !subscription.reminderEnabled });
+  };
+
+  const deleteSubscription = async (id) => {
+    if (!userId) throw new Error("Sign in again before deleting a subscription.");
+    const previous = subscriptions.find((subscription) => subscription.id === id);
+    if (!previous) throw new Error("This subscription is no longer available.");
+
+    setRequestError("");
+    setSubscriptions((current) => current.filter((subscription) => subscription.id !== id));
+    try {
+      await removeSubscription(userId, id);
+    } catch (error) {
+      setSubscriptions((current) => [...current, previous].sort((a, b) => a.nextCharge.localeCompare(b.nextCharge)));
+      setRequestError(`Could not delete subscription: ${error.message || "Please try again."}`);
+      throw error;
+    }
+  };
+
+  const loadSampleData = async () => {
+    if (!userId || sampleLoading) return;
+    setSampleLoading(true);
+    setRequestError("");
+    try {
+      const samples = await createSampleSubscriptions(userId, initialSubscriptions);
+      setSubscriptions([...samples].sort((a, b) => a.nextCharge.localeCompare(b.nextCharge)));
+    } catch (error) {
+      setRequestError(`Could not load sample data: ${error.message || "Please try again."}`);
+    } finally {
+      setSampleLoading(false);
+    }
+  };
+
+  const signOut = async () => {
+    if (!supabase || signingOut) return;
+    setSigningOut(true);
+    setRequestError("");
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) throw error;
+    } catch (error) {
+      setRequestError(`Could not sign out: ${error.message || "Please try again."}`);
+    } finally {
+      setSigningOut(false);
+    }
+  };
+
+  const navigate = (nextPage) => {
+    setPage(nextPage);
+    setSearch("");
+  };
+
+  if (authLoading) {
+    return (
+      <main className="grid min-h-screen place-items-center bg-[#F9FAFB] text-gray-600">
+        <div className="flex items-center gap-2 text-xs"><LoaderCircle className="animate-spin text-indigo-600" size={17} /> Restoring your session…</div>
+      </main>
+    );
+  }
+
+  if (!session) return <AuthPage initialError={authError} />;
+
+  return (
+    <div className="min-h-screen bg-[#F9FAFB] text-gray-900">
+      <Sidebar
+        activePage={page}
+        activeCount={activeCount}
+        userEmail={userEmail}
+        signingOut={signingOut}
+        onSignOut={signOut}
+        onNavigate={navigate}
+        isOpen={sidebarOpen}
+        onClose={closeSidebar}
+      />
+      <div className="min-h-screen lg:pl-64">
+        <TopHeader
+          pageTitle={page}
+          search={search}
+          onSearch={setSearch}
+          onAdd={() => setModalOpen(true)}
+          onMenuOpen={() => setSidebarOpen(true)}
+          addDisabled={subscriptionsLoading || subscriptionsLoadError}
+        />
+        <main>
+          {requestError && (
+            <div className="mx-4 mt-4 flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-3 text-[11px] leading-5 text-rose-700 sm:mx-7 lg:mx-9" role="alert">
+              <AlertCircle size={15} className="mt-0.5 shrink-0" />
+              <span>{requestError}</span>
+            </div>
+          )}
+          {subscriptionsLoading ? (
+            <div className="grid min-h-[calc(100vh-76px)] place-items-center text-xs text-gray-500">
+              <div className="flex items-center gap-2"><LoaderCircle className="animate-spin text-indigo-600" size={17} /> Loading your subscriptions…</div>
+            </div>
+          ) : subscriptionsLoadError ? (
+            <section className="mx-auto mt-16 max-w-md px-5 text-center">
+              <span className="mx-auto grid h-12 w-12 place-items-center rounded-xl bg-rose-50 text-rose-600"><AlertCircle size={21} /></span>
+              <h2 className="mt-4 text-sm font-semibold text-gray-900">Subscriptions could not be loaded</h2>
+              <p className="mt-2 text-xs leading-5 text-gray-500">Check your connection and Supabase table setup, then try again.</p>
+              <button onClick={() => { setRequestError(""); setRetryFetch((value) => value + 1); }} className="mt-4 inline-flex h-9 items-center gap-2 rounded-lg bg-indigo-600 px-3.5 text-xs font-semibold text-white hover:bg-indigo-700">
+                <RefreshCw size={14} /> Retry
+              </button>
+            </section>
+          ) : page === "Overview" ? (
+            <Overview
+              subscriptions={subscriptions}
+              monthlySpend={monthlySpend}
+              upcomingCount={upcoming.count}
+              upcomingAmount={upcoming.amount}
+              activeCount={activeCount}
+              trialCount={trialCount}
+              categoryBreakdown={categoryBreakdown}
+              search={search}
+              sampleLoading={sampleLoading}
+              onLoadSampleData={loadSampleData}
+              onViewCalendar={() => navigate("Calendar")}
+              onSelectSubscription={setSelectedSubscriptionId}
+            />
+          ) : (
+            <PlaceholderPage page={page} onBack={() => navigate("Overview")} />
+          )}
+        </main>
+      </div>
+      <AddSubscriptionModal open={modalOpen} onClose={closeModal} onAdd={addSubscription} />
+      <SubscriptionDrawer
+        subscription={selectedSubscription}
+        onClose={closeDrawer}
+        onUpdate={updateSubscription}
+        onToggleStatus={toggleSubscriptionStatus}
+        onToggleReminder={toggleReminder}
+        onDelete={deleteSubscription}
+      />
+    </div>
+  );
+}

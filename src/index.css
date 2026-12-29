@@ -1,0 +1,250 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: "Inter", sans-serif;
+  color: #111827;
+  background: #f9fafb;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  min-width: 360px;
+  min-height: 100vh;
+  margin: 0;
+  overflow-x: clip;
+}
+
+html {
+  overflow-x: clip;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.surface-card {
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: theme("boxShadow.card");
+}
+
+.icon-button {
+  position: relative;
+  display: inline-grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #6b7280;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+.icon-button:hover {
+  border-color: #e5e7eb;
+  background: #f9fafb;
+  color: #111827;
+}
+
+.search-field {
+  display: flex;
+  width: min(290px, 27vw);
+  height: 38px;
+  align-items: center;
+  gap: 9px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+  padding: 0 10px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.search-field:focus-within {
+  border-color: #a5b4fc;
+  box-shadow: 0 0 0 3px rgb(79 70 229 / 10%);
+}
+
+.search-field input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: #111827;
+  font-size: 11px;
+}
+
+.search-field input::placeholder {
+  color: #9ca3af;
+}
+
+.search-field input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+
+.form-field {
+  display: block;
+  min-width: 0;
+}
+
+.form-field > span {
+  display: block;
+  margin-bottom: 7px;
+  color: #374151;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.form-field input,
+.form-field select {
+  display: block;
+  width: 100%;
+  height: 40px;
+  border: 1px solid #dfe3e9;
+  border-radius: 8px;
+  background: #fff;
+  padding: 0 11px;
+  color: #111827;
+  font-size: 12px;
+  outline: none;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.form-field input:focus,
+.form-field select:focus {
+  border-color: #818cf8;
+  box-shadow: 0 0 0 3px rgb(79 70 229 / 10%);
+}
+
+.form-field input::placeholder {
+  color: #9ca3af;
+}
+
+.drawer-scroll {
+  overscroll-behavior: contain;
+}
+
+.table-scroll {
+  width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.table-scroll table {
+  min-width: 680px;
+}
+
+@media (max-width: 640px) {
+  .table-scroll {
+    overflow: visible;
+  }
+
+  .table-scroll table {
+    display: block;
+    min-width: 0;
+  }
+
+  .table-scroll thead {
+    display: none;
+  }
+
+  .table-scroll tbody {
+    display: block;
+  }
+
+  .table-scroll tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 10px;
+    padding: 14px 16px;
+  }
+
+  .table-scroll tbody td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .table-scroll tbody td::before {
+    display: block;
+    margin-bottom: 5px;
+    color: #9ca3af;
+    content: attr(data-label);
+    font-size: 9px;
+    font-weight: 600;
+  }
+
+  .table-scroll tbody td:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .table-scroll tbody td:first-child::before {
+    display: none;
+  }
+
+  .table-scroll tbody td:last-child {
+    display: none;
+  }
+
+  .table-scroll tbody td .inline-flex {
+    margin-top: 1px;
+  }
+}
+
+.cadence-mark {
+  display: flex;
+  height: 15px;
+  align-items: end;
+  gap: 2px;
+}
+
+.cadence-mark i {
+  display: block;
+  width: 3px;
+  border-radius: 4px;
+  background: #fff;
+  transform: skewY(-22deg);
+}
+
+.cadence-mark i:nth-child(1) { height: 7px; opacity: 0.75; }
+.cadence-mark i:nth-child(2) { height: 12px; }
+.cadence-mark i:nth-child(3) { height: 9px; opacity: 0.85; }
+
+@media (max-width: 640px) {
+  body {
+    min-width: 320px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
