@@ -106,7 +106,7 @@ export default function SubscriptionDrawer({
   }, []);
 
   const invoices = useMemo(
-    () => subscription ? getInvoiceHistory(subscription).filter((inv) => subscription.created_at && new Date(inv.date) >= new Date(subscription.created_at.slice(0, 10))) : [],
+    () => subscription ? getInvoiceHistory(subscription) : [],
     [subscription],
   );
 
@@ -288,7 +288,7 @@ export default function SubscriptionDrawer({
                   <span className="rounded-md bg-gray-100 px-2 py-1 text-[9px] font-medium text-gray-500">USD</span>
                 </div>
                 <div className="divide-y divide-gray-100 rounded-xl border border-gray-200">
-                  {invoices.length === 0 ? (<p className="px-3.5 py-4 text-xs text-gray-500">No past invoices yet — first charge scheduled for {formatDate(subscription.next_charge)}.</p>) : invoices.map((invoice, index) => (
+                  {invoices.map((invoice, index) => (
                     <div className="flex items-center gap-3 px-3.5 py-3" key={invoice.id}>
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gray-50 text-[9px] font-semibold text-gray-500">{String(index + 1).padStart(2, "0")}</span>
                       <div className="min-w-0 flex-1">
