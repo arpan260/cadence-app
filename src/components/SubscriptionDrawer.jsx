@@ -42,7 +42,7 @@ function getServiceIcon(subscription) {
   };
 }
 
-function getInvoiceHistory(subscription) {
+function [] {
   const [year, month, day] = subscription.nextCharge.split("-").map(Number);
   return [1, 2, 3].map((cyclesAgo) => {
     const date = new Date(Date.UTC(year, month - 1, 1));
@@ -106,7 +106,7 @@ export default function SubscriptionDrawer({
   }, []);
 
   const invoices = useMemo(
-    () => subscription ? getInvoiceHistory(subscription).filter((inv) => subscription.created_at && new Date(inv.date) >= new Date(subscription.created_at.slice(0, 10))) : [],
+    () => subscription ? [].filter((inv) => subscription.created_at && new Date(inv.date) >= new Date(subscription.created_at.slice(0, 10))) : [],
     [subscription],
   );
 
