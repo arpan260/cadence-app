@@ -96,7 +96,7 @@ export default function RenewalsTable({ subscriptions, search, onViewCalendar, o
       </div>
       <div className="flex items-center justify-between border-t border-gray-100 px-5 py-3 text-[9px] text-gray-400">
         <span>{visibleSubscriptions.length} subscription{visibleSubscriptions.length === 1 ? "" : "s"} shown</span>
-        <span>All amounts in USD</span>
+        <span>All amounts in GBP</span>
       </div>
     </section>
   );

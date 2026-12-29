@@ -214,9 +214,9 @@ export default function SubscriptionDrawer({
                 {editing ? (
                   <form className="space-y-3" onSubmit={saveChanges}>
                     <label className="form-field">
-                      <span>Amount (USD)</span>
+                      <span>Amount (GBP)</span>
                       <div className="relative">
-                        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">$</span>
+                        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">£</span>
                         <input className="pl-7" type="number" min="0.01" step="0.01" value={draft.amount} onChange={(event) => setDraft((current) => ({ ...current, amount: event.target.value }))} autoFocus />
                       </div>
                     </label>
@@ -285,7 +285,7 @@ export default function SubscriptionDrawer({
                     <h3 className="text-xs font-semibold text-gray-900">Billing history</h3>
                     <p className="mt-1 text-[10px] text-gray-500">Your last three invoices.</p>
                   </div>
-                  <span className="rounded-md bg-gray-100 px-2 py-1 text-[9px] font-medium text-gray-500">USD</span>
+                  <span className="rounded-md bg-gray-100 px-2 py-1 text-[9px] font-medium text-gray-500">GBP</span>
                 </div>
                 <div className="divide-y divide-gray-100 rounded-xl border border-gray-200">
                   {invoices.map((invoice, index) => (

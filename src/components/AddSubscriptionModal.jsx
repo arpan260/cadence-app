@@ -88,9 +88,9 @@ export default function AddSubscriptionModal({ open, onClose, onAdd }) {
           </label>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="form-field">
-              <span>Amount (USD)</span>
+              <span>Amount (GBP)</span>
               <div className="relative">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">$</span>
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">£</span>
                 <input className="!pl-9" style={{ paddingLeft: "2.25rem" }} name="amount" type="number" step="0.01" min="0.01" value={form.amount} onChange={update} placeholder="0.00" />
               </div>
             </label>
