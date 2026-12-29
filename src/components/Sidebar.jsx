@@ -1,7 +1,6 @@
 import {
   BarChart3,
   CalendarDays,
-  ChevronDown,
   CircleHelp,
   CreditCard,
   LayoutDashboard,
@@ -41,14 +40,13 @@ export default function Sidebar({ activePage, activeCount, userName, userEmail, 
           <button className="icon-button lg:hidden" aria-label="Close menu" onClick={onClose}><X size={18} /></button>
         </div>
 
-        <button className="mx-3 mt-4 flex items-center gap-3 rounded-xl border border-gray-200 px-3 py-3 text-left transition hover:border-gray-300 hover:bg-gray-50">
-          <span className="grid h-9 w-9 place-items-center rounded-lg bg-violet-100 text-xs font-bold text-violet-700">SN</span>
+        <div className="mx-3 mt-4 flex items-center gap-3 rounded-xl border border-gray-200 px-3 py-3">
+          <span className="grid h-9 w-9 place-items-center rounded-lg bg-violet-100 text-xs font-bold text-violet-700">{initials}</span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[12px] font-semibold text-gray-900">Studio North</span>
-            <span className="mt-0.5 block truncate text-[11px] text-gray-500">Team workspace</span>
+            <span className="block truncate text-[12px] font-semibold text-gray-900">{userName}&apos;s Workspace</span>
+            <span className="mt-0.5 block truncate text-[11px] text-gray-500">Personal plan</span>
           </span>
-          <ChevronDown size={15} className="text-gray-400" />
-        </button>
+        </div>
 
         <div className="px-3 pt-8">
           <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-[0.12em] text-gray-400">Workspace</p>
