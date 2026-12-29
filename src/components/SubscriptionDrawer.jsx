@@ -42,7 +42,7 @@ function getServiceIcon(subscription) {
   };
 }
 
-function [] {
+function getInvoiceHistory(subscription) {
   const [year, month, day] = subscription.nextCharge.split("-").map(Number);
   return [1, 2, 3].map((cyclesAgo) => {
     const date = new Date(Date.UTC(year, month - 1, 1));
