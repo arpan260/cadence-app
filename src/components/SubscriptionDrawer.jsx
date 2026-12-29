@@ -263,21 +263,7 @@ export default function SubscriptionDrawer({
 
               <section className="flex items-center justify-between gap-4 rounded-xl border border-gray-200 px-4 py-3.5">
                 <div>
-                  <h3 className="text-[11px] font-semibold text-gray-900">Remind me 3 days before renewal <span className={`ml-1.5 inline-flex items-center rounded-full px-1.5 py-0.5 text-[9px] font-semibold uppercase `}>{subscription.reminderEnabled ? 'ON' : 'OFF'}</span></h3>
-                  <p className="mt-1 text-[10px] text-gray-500">A heads-up before the next charge.</p>
-                </div>
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={Boolean(subscription.reminderEnabled)}
-                  aria-label="Remind me 3 days before renewal"
-                  onClick={() => runAction(() => onToggleReminder(subscription.id), "Could not update reminder")}
-                  disabled={actionPending}
-                  className={`relative h-6 w-11 shrink-0 rounded-full transition-colors disabled:opacity-50 ${subscription.reminderEnabled ? "bg-blue-600 border border-blue-600" : "bg-gray-100 border border-gray-300"}`}
-                >
-                  <span className={`absolute top-[1px] h-5 w-5 rounded-full bg-white border border-gray-200 shadow-sm transition-transform ${subscription.reminderEnabled ? "translate-x-[22px]" : "translate-x-0.5"}`} />
-                </button>
-              </section>
+                  <div className="flex items-center gap-2"><h3 className="text-[11px] font-semibold text-gray-900">Remind me 3 days before renewal</h3><span className={`inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide `}>{subscription.reminderEnabled ? 'ON' : 'OFF'}</span></div><p className="mt-1 text-[10px] text-gray-500">A heads-up before the next charge.</p></div><button type="button" role="switch" aria-checked={Boolean(subscription.reminderEnabled)} aria-label="Remind me 3 days before renewal" onClick={() => runAction(() => onToggleReminder(subscription.id), "Could not update reminder")} disabled={actionPending} className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full p-0.5 transition-colors duration-200 disabled:opacity-50 `}><span className={`pointer-events-none inline-block h-4 w-4 rounded-full shadow-sm transition-transform duration-200 `} /></button></section>
 
               <section>
                 <div className="mb-3 flex items-center justify-between">
