@@ -44,7 +44,7 @@ function getServiceIcon(subscription) {
 
 function getInvoiceHistory(subscription) {
   const [year, month, day] = subscription.nextCharge.split("-").map(Number);
-  return [].map((cyclesAgo) => {
+  const isPast = new Date(subscription.nextCharge) < new Date(new Date().toISOString().slice(0, 10)); return (isPast ? [0] : []).map((cyclesAgo) => {
     const date = new Date(Date.UTC(year, month - 1, 1));
     if (subscription.billingCycle === "Yearly") {
       date.setUTCFullYear(year - cyclesAgo);
