@@ -81,14 +81,14 @@ export default function AuthPage({ initialError = "", install }) {
               <span>Email address</span>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={15} />
-                <input className="pl-9" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@company.com" />
+                <input className="pl-9" style={{paddingLeft:"2.35rem"}} data-p="" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@company.com" />
               </div>
             </label>
             <label className="form-field">
               <span>Password</span>
               <div className="relative">
                 <LockKeyhole className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={15} />
-                <input className="pl-9 pr-10" type={showPassword ? "text" : "password"} autoComplete={signingUp ? "new-password" : "current-password"} minLength={6} required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 6 characters" />
+                <input className="pl-9" style={{paddingLeft:"2.35rem"}} data-p=" pr-10" type={showPassword ? "text" : "password"} autoComplete={signingUp ? "new-password" : "current-password"} minLength={6} required value={password} onChange={(event) => setPassword(event.target.value)} placeholder="At least 6 characters" />
                 <button className="absolute right-2 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-md text-gray-400 hover:bg-gray-50 hover:text-gray-700" type="button" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? "Hide password" : "Show password"}>
                   {showPassword ? <EyeOff size={15} /> : <Eye size={15} />}
                 </button>
