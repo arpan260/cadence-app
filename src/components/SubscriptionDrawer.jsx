@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+﻿import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   Cloud,
@@ -216,7 +216,7 @@ export default function SubscriptionDrawer({
                     <label className="form-field">
                       <span>Amount (GBP)</span>
                       <div className="relative">
-                        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">£</span>
+                        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">Â£</span>
                         <input className="pl-7" style={{paddingLeft:"2.25rem"}} type="number" min="0.01" step="0.01" value={draft.amount} onChange={(event) => setDraft((current) => ({ ...current, amount: event.target.value }))} autoFocus />
                       </div>
                     </label>
@@ -235,7 +235,7 @@ export default function SubscriptionDrawer({
                     </div>
                     <div className="flex justify-end gap-2 pt-1">
                       <button type="button" className="h-9 rounded-lg border border-gray-200 px-3 text-[11px] font-semibold text-gray-600 hover:bg-white disabled:opacity-50" onClick={() => { setEditing(false); setDraft(null); }} disabled={actionPending}>Cancel</button>
-                      <button type="submit" className="h-9 rounded-lg bg-indigo-600 px-3.5 text-[11px] font-semibold text-white hover:bg-indigo-700 disabled:opacity-50" disabled={actionPending}>{actionPending ? "Saving…" : "Save changes"}</button>
+                      <button type="submit" className="h-9 rounded-lg bg-indigo-600 px-3.5 text-[11px] font-semibold text-white hover:bg-indigo-700 disabled:opacity-50" disabled={actionPending}>{actionPending ? "Savingâ€¦" : "Save changes"}</button>
                     </div>
                   </form>
                 ) : (
@@ -279,10 +279,10 @@ export default function SubscriptionDrawer({
                       <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-gray-50 text-[9px] font-semibold text-gray-500">{String(index + 1).padStart(2, "0")}</span>
                       <div className="min-w-0 flex-1">
                         <p className="text-[11px] font-medium text-gray-800">{formatDate(invoice.date)}</p>
-                        <p className="mt-0.5 text-[9px] text-gray-400">Paid · Auto-pay active</p>
+                        <p className="mt-0.5 text-[9px] text-gray-400">Paid Â· Auto-pay active</p>
                       </div>
                       <span className="text-[11px] font-semibold text-gray-800">{formatCurrency(invoice.amount)}</span>
-                      <button onClick={notifyReceipt} className="rounded-md p-1.5 text-gray-400 transition hover:bg-indigo-50 hover:text-indigo-600" aria-label={`Download receipt for ${formatDate(invoice.date)}`}>
+                      <button onClick={() => notifyReceipt(invoice)} className="rounded-md p-1.5 text-gray-400 transition hover:bg-indigo-50 hover:text-indigo-600" aria-label={`Download receipt for ${formatDate(invoice.date)}`}>
                         <Download size={15} />
                       </button>
                     </div>
@@ -299,7 +299,7 @@ export default function SubscriptionDrawer({
                   <p className="mt-1 text-[10px] text-rose-700">This will remove it from this workspace.</p>
                   <div className="mt-3 flex justify-end gap-2">
                     <button className="h-8 rounded-md border border-rose-200 bg-white px-3 text-[10px] font-semibold text-gray-600 disabled:opacity-50" onClick={() => setConfirmDelete(false)} disabled={actionPending}>Keep subscription</button>
-                    <button className="h-8 rounded-md bg-rose-600 px-3 text-[10px] font-semibold text-white hover:bg-rose-700 disabled:opacity-50" onClick={confirmRemoval} disabled={actionPending}>{actionPending ? "Deleting…" : "Delete"}</button>
+                    <button className="h-8 rounded-md bg-rose-600 px-3 text-[10px] font-semibold text-white hover:bg-rose-700 disabled:opacity-50" onClick={confirmRemoval} disabled={actionPending}>{actionPending ? "Deletingâ€¦" : "Delete"}</button>
                   </div>
                 </div>
               ) : (
@@ -330,3 +330,4 @@ export default function SubscriptionDrawer({
     </div>
   );
 }
+
