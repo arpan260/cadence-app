@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle, LoaderCircle, RefreshCw } from "lucide-react";
 import AddSubscriptionModal from "./components/AddSubscriptionModal.jsx";
+import AnalyticsView from "./components/AnalyticsView.jsx";
 import AuthPage from "./components/AuthPage.jsx";
+import CalendarView from "./components/CalendarView.jsx";
 import Overview from "./components/Overview.jsx";
 import PlaceholderPage from "./components/PlaceholderPage.jsx";
 import Sidebar from "./components/Sidebar.jsx";
@@ -268,6 +270,10 @@ export default function App() {
               onViewCalendar={() => navigate("Calendar")}
               onSelectSubscription={setSelectedSubscriptionId}
             />
+          ) : page === "Analytics" ? (
+            <AnalyticsView subscriptions={subscriptions} />
+          ) : page === "Calendar" ? (
+            <CalendarView subscriptions={subscriptions} onSelectSubscription={setSelectedSubscriptionId} />
           ) : (
             <PlaceholderPage page={page} onBack={() => navigate("Overview")} />
           )}

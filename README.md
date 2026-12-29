@@ -1,0 +1,63 @@
+# Cadence — Full-Stack Subscription & Recurring Expense Tracker
+
+Cadence helps individuals and teams see recurring costs clearly. Track subscription details, plan for renewals, and understand spending by category in a clean, responsive workspace.
+
+**Live demo:** [Cadence on Vercel](https://vercel.app)
+
+## Features
+
+- At-a-glance dashboard with monthly spend, upcoming renewals, and active subscription KPIs.
+- Category spending donut chart with an interactive subscription table.
+- Slide-over details for billing history, reminders, edits, pause/resume, and deletion.
+- Analytics view with annualized commitments, category breakdowns, and a six-month spend projection.
+- Interactive monthly renewal calendar with recurring monthly charges and direct access to subscription details.
+- Supabase email/password authentication and user-scoped subscription CRUD.
+- PostgreSQL Row-Level Security (RLS) policies to protect each user's subscription data.
+- Responsive layout for desktop, tablet, and mobile.
+
+## Tech stack
+
+- React
+- Vite
+- Tailwind CSS
+- Supabase (PostgreSQL and Auth)
+- Figma (product design)
+- Vercel (deployment)
+
+## Local setup
+
+### Prerequisites
+
+- Node.js 18 or newer
+- A Supabase project
+
+### Install
+
+```bash
+git clone https://github.com/arpan260/cadence-app.git
+cd cadence-app
+npm install
+```
+
+### Configure Supabase
+
+Copy `.env.example` to `.env`, then set the values from your Supabase project's API settings:
+
+```env
+VITE_SUPABASE_URL=https://<project-ref>.supabase.co
+VITE_SUPABASE_ANON_KEY=<publishable-key>
+```
+
+In the Supabase SQL Editor, run [`supabase/schema.sql`](supabase/schema.sql) to create the subscriptions table and enable its user-scoped RLS policies. Keep `.env` local; it is ignored by Git.
+
+### Run the app
+
+```bash
+npm run dev
+```
+
+Create a production build with:
+
+```bash
+npm run build
+```
