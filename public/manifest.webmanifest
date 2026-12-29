@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "Cadence — Subscription & Recurring Expense Tracker",
+  "short_name": "Cadence",
+  "description": "Track subscriptions, plan renewals, and understand recurring spend.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F9FAFB",
+  "theme_color": "#4F46E5",
+  "icons": [
+    {
+      "src": "/icons/cadence-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/cadence-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

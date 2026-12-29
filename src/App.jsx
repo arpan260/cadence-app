@@ -13,8 +13,10 @@ import { categoryTotals, getActiveCount, getMonthlySpend, getTrialCount, getUpco
 import { createSubscription as insertSubscription, deleteSubscription as removeSubscription, fetchSubscriptions, updateSubscription as persistSubscription } from "./lib/subscriptionsApi.js";
 import { isSupabaseConfigured, supabase } from "./lib/supabase.js";
 import { formatUserName } from "./utils/format.js";
+import usePwaInstall from "./hooks/usePwaInstall.js";
 
 export default function App() {
+  const pwaInstall = usePwaInstall();
   const [page, setPage] = useState("Overview");
   const [subscriptions, setSubscriptions] = useState([]);
   const [search, setSearch] = useState("");
@@ -195,7 +197,7 @@ export default function App() {
     );
   }
 
-  if (!session) return <AuthPage initialError={authError} />;
+  if (!session) return <AuthPage initialError={authError} install={pwaInstall} />;
 
   return (
     <div className="min-h-screen bg-[#F9FAFB] text-gray-900">
@@ -204,6 +206,7 @@ export default function App() {
         activeCount={activeCount}
         userName={userName}
         userEmail={userEmail}
+        install={pwaInstall}
         signingOut={signingOut}
         onSignOut={signOut}
         onNavigate={navigate}

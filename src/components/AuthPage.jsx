@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { AlertCircle, ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
+import InstallAppButton from "./InstallAppButton.jsx";
 import { isSupabaseConfigured, supabase } from "../lib/supabase.js";
 
-export default function AuthPage({ initialError = "" }) {
+export default function AuthPage({ initialError = "", install }) {
   const [mode, setMode] = useState("sign-in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -106,6 +107,7 @@ export default function AuthPage({ initialError = "" }) {
             </button>
           </p>
         </section>
+        <InstallAppButton install={install} variant="auth" />
         <p className="mt-5 text-center text-[10px] text-gray-400">Your workspace data is private to your account.</p>
       </div>
     </main>

@@ -13,6 +13,7 @@ Cadence helps individuals and teams see recurring costs clearly. Track subscript
 - Interactive monthly renewal calendar with recurring monthly charges and direct access to subscription details.
 - Supabase email/password authentication and user-scoped subscription CRUD.
 - PostgreSQL Row-Level Security (RLS) policies to protect each user's subscription data.
+- Installable Progressive Web App with browser install prompts and iOS Home Screen instructions.
 - Responsive layout for desktop, tablet, and mobile.
 
 ## Tech stack

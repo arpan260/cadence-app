@@ -9,6 +9,7 @@ import {
   Settings,
   X,
 } from "lucide-react";
+import InstallAppButton from "./InstallAppButton.jsx";
 
 const navigation = [
   { label: "Overview", icon: LayoutDashboard },
@@ -18,7 +19,7 @@ const navigation = [
   { label: "Settings", icon: Settings },
 ];
 
-export default function Sidebar({ activePage, activeCount, userName, userEmail, signingOut, onSignOut, onNavigate, isOpen, onClose }) {
+export default function Sidebar({ activePage, activeCount, userName, userEmail, install, signingOut, onSignOut, onNavigate, isOpen, onClose }) {
   const initials = userName.split(/\s+/).map((part) => part.charAt(0)).join("").slice(0, 2).toUpperCase();
   return (
     <>
@@ -74,6 +75,7 @@ export default function Sidebar({ activePage, activeCount, userName, userEmail, 
           <button className="mb-3 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-xs font-medium text-gray-500 hover:bg-gray-50 hover:text-gray-800">
             <CircleHelp size={16} /> Help &amp; support
           </button>
+          <InstallAppButton install={install} />
           <div className="flex items-center gap-3 border-t border-gray-100 px-2 pt-4">
             <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-indigo-100 text-[10px] font-bold text-indigo-700">{initials}</div>
             <div className="min-w-0 flex-1">
