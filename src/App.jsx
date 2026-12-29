@@ -10,6 +10,7 @@ import TopHeader from "./components/TopHeader.jsx";
 import { initialSubscriptions, categoryTotals, getActiveCount, getMonthlySpend, getTrialCount, getUpcomingRenewalSummary } from "./data/subscriptions.js";
 import { createSampleSubscriptions, createSubscription as insertSubscription, deleteSubscription as removeSubscription, fetchSubscriptions, updateSubscription as persistSubscription } from "./lib/subscriptionsApi.js";
 import { isSupabaseConfigured, supabase } from "./lib/supabase.js";
+import { formatUserName } from "./utils/format.js";
 
 export default function App() {
   const [page, setPage] = useState("Overview");
@@ -30,6 +31,7 @@ export default function App() {
 
   const userId = session?.user?.id;
   const userEmail = session?.user?.email ?? "";
+  const userName = formatUserName(userEmail);
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return undefined;
@@ -213,6 +215,7 @@ export default function App() {
       <Sidebar
         activePage={page}
         activeCount={activeCount}
+        userName={userName}
         userEmail={userEmail}
         signingOut={signingOut}
         onSignOut={signOut}
@@ -259,6 +262,7 @@ export default function App() {
               trialCount={trialCount}
               categoryBreakdown={categoryBreakdown}
               search={search}
+              userName={userName}
               sampleLoading={sampleLoading}
               onLoadSampleData={loadSampleData}
               onViewCalendar={() => navigate("Calendar")}

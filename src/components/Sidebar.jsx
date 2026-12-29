@@ -18,8 +18,8 @@ const navigation = [
   { label: "Settings", icon: Settings },
 ];
 
-export default function Sidebar({ activePage, activeCount, userEmail, signingOut, onSignOut, onNavigate, isOpen, onClose }) {
-  const initials = (userEmail || "AM").slice(0, 2).toUpperCase();
+export default function Sidebar({ activePage, activeCount, userName, userEmail, signingOut, onSignOut, onNavigate, isOpen, onClose }) {
+  const initials = userName.split(/\s+/).map((part) => part.charAt(0)).join("").slice(0, 2).toUpperCase();
   return (
     <>
       {isOpen && (
@@ -77,8 +77,8 @@ export default function Sidebar({ activePage, activeCount, userEmail, signingOut
           <div className="flex items-center gap-3 border-t border-gray-100 px-2 pt-4">
             <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-indigo-100 text-[10px] font-bold text-indigo-700">{initials}</div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[11px] font-semibold text-gray-900" title={userEmail}>{userEmail}</p>
-              <p className="mt-0.5 truncate text-[10px] text-gray-500">Workspace Admin</p>
+              <p className="truncate text-[11px] font-semibold text-gray-900">{userName}</p>
+              <p className="mt-0.5 truncate text-[10px] text-gray-500" title={userEmail}>{userEmail}</p>
             </div>
             <button onClick={onSignOut} disabled={signingOut} className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 disabled:opacity-50" aria-label="Sign out" title="Sign out">
               <LogOut size={15} />
