@@ -38,7 +38,7 @@ export default function SubscriptionsView({ subscriptions = [], search = "", onS
     .reduce((sum, s) => sum + (s.billingCycle === "Yearly" ? Number(s.amount || 0) / 12 : Number(s.amount || 0)), 0);
 
   return (
-    <div className="space-y-5 pb-8">
+    <div className="space-y-5 pt-6 pb-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-400">ALL WORKSPACE SERVICES</p>
