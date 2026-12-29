@@ -19,7 +19,7 @@ const pageDetails = {
   Settings: {
     icon: Settings,
     title: "Workspace settings.",
-    description: "Manage Studio North preferences and team access from one place. More controls are coming soon.",
+    description: "Manage your workspace preferences and team access from one place. More controls are coming soon.",
   },
 };
 
@@ -30,7 +30,7 @@ export default function PlaceholderPage({ page, onBack }) {
     <div className="mx-auto flex min-h-[calc(100vh-76px)] max-w-[1000px] items-center justify-center px-5 py-10">
       <div className="max-w-md text-center">
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-indigo-50 text-indigo-600"><Icon size={23} /></span>
-        <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.14em] text-indigo-600">Studio North workspace</p>
+        <p className="mt-5 text-[10px] font-bold uppercase tracking-[0.14em] text-indigo-600">PERSONAL WORKSPACE</p>
         <h2 className="mt-2 text-2xl font-semibold tracking-[-0.04em] text-gray-950">{detail.title}</h2>
         <p className="mt-3 text-sm leading-6 text-gray-500">{detail.description}</p>
         <button onClick={onBack} className="mt-6 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700">Back to overview <ArrowRight size={14} /></button>
