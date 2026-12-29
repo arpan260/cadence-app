@@ -218,10 +218,12 @@ export default function App() {
         <TopHeader
           pageTitle={page}
           search={search}
-          onSearch={setSearch}
+          onSearch={(val) => { setSearch(val); if (val.trim() && page !== "Overview") navigate("Overview"); }}
           onAdd={() => setModalOpen(true)}
           onMenuOpen={() => setSidebarOpen(true)}
           addDisabled={subscriptionsLoading || subscriptionsLoadError}
+          subscriptions={subscriptions}
+          onSelectSubscription={setSelectedSubscriptionId}
         />
         <main>
           {requestError && (
