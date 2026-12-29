@@ -4,8 +4,8 @@ import { formatCurrency } from "../utils/format.js";
 import { supabase } from "../lib/supabase.js";
 
 export default function SettingsView({ userName, userEmail, subscriptions = [] }) {
-  const [workspaceName, setWorkspaceName] = useState(() => localStorage.getItem("cadence_workspace") || `${userName}'s Workspace`);
-  const [monthlyBudget, setMonthlyBudget] = useState(() => localStorage.getItem("cadence_budget") || "500");
+  const [workspaceName, setWorkspaceName] = useState(() => localStorage.getItem("cadence_workspace_"+userEmail) || `${userName}'s Workspace`);
+  const [monthlyBudget, setMonthlyBudget] = useState(() => localStorage.getItem("cadence_budget_"+userEmail) || "500");
   const [savedToast, setSavedToast] = useState("");
   const [resetMsg, setResetMsg] = useState("");
 
@@ -18,8 +18,8 @@ export default function SettingsView({ userName, userEmail, subscriptions = [] }
 
   const handleSave = async (e) => {
     e.preventDefault();
-    localStorage.setItem("cadence_workspace", workspaceName.trim() || `${userName}'s Workspace`);
-    localStorage.setItem("cadence_budget", String(Number(monthlyBudget) || 0));
+    localStorage.setItem("cadence_workspace_"+userEmail, workspaceName.trim() || `${userName}'s Workspace`);
+    localStorage.setItem("cadence_budget_"+userEmail, String(Number(monthlyBudget) || 0));
     if (supabase) {
       await supabase.auth.updateUser({ data: { workspace_name: workspaceName.trim() } });
     }
