@@ -7,6 +7,7 @@ import CalendarView from "./components/CalendarView.jsx";
 import Overview from "./components/Overview.jsx";
 import PlaceholderPage from "./components/PlaceholderPage.jsx";
 import SettingsView from "./components/SettingsView.jsx";
+import SubscriptionsView from "./components/SubscriptionsView.jsx";
 import Sidebar from "./components/Sidebar.jsx";
 import SubscriptionDrawer from "./components/SubscriptionDrawer.jsx";
 import TopHeader from "./components/TopHeader.jsx";
@@ -264,7 +265,7 @@ export default function App() {
           ) : page === "Calendar" ? (
             <CalendarView subscriptions={subscriptions} onSelectSubscription={setSelectedSubscriptionId} />
           ) : (
-            page === "Settings" ? <SettingsView userName={userName} userEmail={userEmail} subscriptions={subscriptions} /> : <PlaceholderPage page={page} onBack={() => navigate("Overview")} />
+            page === "Settings" ? <SettingsView userName={userName} userEmail={userEmail} subscriptions={subscriptions} /> : page === "Subscriptions" ? <SubscriptionsView subscriptions={subscriptions} search={search} onSelectSubscription={setSelectedSubscriptionId} onAdd={() => setModalOpen(true)} /> : <PlaceholderPage page={page} onBack={() => navigate("Overview")} />
           )}
         </main>
       </div>
