@@ -50,7 +50,7 @@ export default function SettingsView({ userName, userEmail, subscriptions = [] }
   };
 
   return (
-    <form onSubmit={handleSave} className="mx-auto max-w-4xl space-y-5 pb-8">
+    <form onSubmit={handleSave} className="mx-auto max-w-4xl space-y-5 pt-6 pb-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-400">WORKSPACE & ACCOUNT</p>
