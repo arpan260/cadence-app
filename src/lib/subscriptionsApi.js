@@ -72,17 +72,6 @@ export async function createSubscription(userId, subscription) {
   return toSubscription(data);
 }
 
-export async function createSampleSubscriptions(userId, samples) {
-  const client = requireClient();
-  const { data, error } = await client
-    .from("subscriptions")
-    .insert(samples.map((subscription) => toInsertRow(userId, subscription)))
-    .select("id,user_id,name,category,amount,billing_cycle,next_charge,status,remind_before");
-
-  if (error) throw error;
-  return data.map(toSubscription);
-}
-
 export async function updateSubscription(userId, id, updates) {
   const client = requireClient();
   const { data, error } = await client

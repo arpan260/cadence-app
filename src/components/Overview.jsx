@@ -3,7 +3,7 @@ import KpiCards from "./KpiCards.jsx";
 import RenewalsTable from "./RenewalsTable.jsx";
 import CategoryChart from "./CategoryChart.jsx";
 
-export default function Overview({ subscriptions, monthlySpend, upcomingCount, upcomingAmount, activeCount, trialCount, categoryBreakdown, search, userName, sampleLoading, onLoadSampleData, onViewCalendar, onSelectSubscription }) {
+export default function Overview({ subscriptions, monthlySpend, upcomingCount, upcomingAmount, activeCount, trialCount, categoryBreakdown, search, userName, onViewCalendar, onSelectSubscription }) {
   return (
     <div className="mx-auto max-w-[1440px] px-4 pb-8 pt-7 sm:px-7 lg:px-9 lg:pt-8">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -23,15 +23,8 @@ export default function Overview({ subscriptions, monthlySpend, upcomingCount, u
         <section className="mb-5 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-indigo-100 bg-indigo-50/60 px-4 py-4 sm:px-5">
           <div>
             <h2 className="text-xs font-semibold text-gray-900">Your workspace is ready</h2>
-            <p className="mt-1 text-[11px] text-gray-600">Add a subscription or load realistic sample data to explore Cadence.</p>
+            <p className="mt-1 text-[11px] text-gray-600">Click + Add Subscription to start tracking your recurring expenses.</p>
           </div>
-          <button
-            className="inline-flex h-9 items-center gap-2 rounded-lg bg-indigo-600 px-3.5 text-[11px] font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-70"
-            onClick={onLoadSampleData}
-            disabled={sampleLoading}
-          >
-            {sampleLoading ? "Loading samples…" : "Load Sample Data"}
-          </button>
         </section>
       )}
 

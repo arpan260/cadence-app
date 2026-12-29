@@ -9,8 +9,8 @@ import PlaceholderPage from "./components/PlaceholderPage.jsx";
 import Sidebar from "./components/Sidebar.jsx";
 import SubscriptionDrawer from "./components/SubscriptionDrawer.jsx";
 import TopHeader from "./components/TopHeader.jsx";
-import { initialSubscriptions, categoryTotals, getActiveCount, getMonthlySpend, getTrialCount, getUpcomingRenewalSummary } from "./data/subscriptions.js";
-import { createSampleSubscriptions, createSubscription as insertSubscription, deleteSubscription as removeSubscription, fetchSubscriptions, updateSubscription as persistSubscription } from "./lib/subscriptionsApi.js";
+import { categoryTotals, getActiveCount, getMonthlySpend, getTrialCount, getUpcomingRenewalSummary } from "./data/subscriptions.js";
+import { createSubscription as insertSubscription, deleteSubscription as removeSubscription, fetchSubscriptions, updateSubscription as persistSubscription } from "./lib/subscriptionsApi.js";
 import { isSupabaseConfigured, supabase } from "./lib/supabase.js";
 import { formatUserName } from "./utils/format.js";
 
@@ -27,7 +27,6 @@ export default function App() {
   const [subscriptionsLoading, setSubscriptionsLoading] = useState(false);
   const [subscriptionsLoadError, setSubscriptionsLoadError] = useState(false);
   const [retryFetch, setRetryFetch] = useState(0);
-  const [sampleLoading, setSampleLoading] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const [requestError, setRequestError] = useState("");
 
@@ -169,20 +168,6 @@ export default function App() {
     }
   };
 
-  const loadSampleData = async () => {
-    if (!userId || sampleLoading) return;
-    setSampleLoading(true);
-    setRequestError("");
-    try {
-      const samples = await createSampleSubscriptions(userId, initialSubscriptions);
-      setSubscriptions([...samples].sort((a, b) => a.nextCharge.localeCompare(b.nextCharge)));
-    } catch (error) {
-      setRequestError(`Could not load sample data: ${error.message || "Please try again."}`);
-    } finally {
-      setSampleLoading(false);
-    }
-  };
-
   const signOut = async () => {
     if (!supabase || signingOut) return;
     setSigningOut(true);
@@ -265,8 +250,6 @@ export default function App() {
               categoryBreakdown={categoryBreakdown}
               search={search}
               userName={userName}
-              sampleLoading={sampleLoading}
-              onLoadSampleData={loadSampleData}
               onViewCalendar={() => navigate("Calendar")}
               onSelectSubscription={setSelectedSubscriptionId}
             />
