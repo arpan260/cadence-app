@@ -263,7 +263,7 @@ export default function SubscriptionDrawer({
 
               <section className="flex items-center justify-between gap-4 rounded-xl border border-gray-200 px-4 py-3.5">
                 <div>
-                  <h3 className="text-[11px] font-semibold text-gray-900">Remind me 3 days before renewal <span className={ml-1.5 inline-flex items-center rounded-full px-1.5 py-0.5 text-[9px] font-semibold uppercase }>{subscription.reminderEnabled ? 'ON' : 'OFF'}</span></h3>
+                  <h3 className="text-[11px] font-semibold text-gray-900">Remind me 3 days before renewal <span className={`ml-1.5 inline-flex items-center rounded-full px-1.5 py-0.5 text-[9px] font-semibold uppercase `}>{subscription.reminderEnabled ? 'ON' : 'OFF'}</span></h3>
                   <p className="mt-1 text-[10px] text-gray-500">A heads-up before the next charge.</p>
                 </div>
                 <button
