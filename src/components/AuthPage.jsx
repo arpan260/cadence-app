@@ -57,7 +57,7 @@ export default function AuthPage({ initialError = "", install }) {
         </div>
         <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-card sm:p-8">
           <div className="mb-6">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-indigo-600">Studio North workspace</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[0.13em] text-indigo-600">SUBSCRIPTION WORKSPACE</p>
             <h1 className="mt-2 text-[23px] font-semibold tracking-[-0.045em] text-gray-950">{signingUp ? "Create your account" : "Welcome back"}</h1>
             <p className="mt-1.5 text-xs text-gray-500">{signingUp ? "Start managing recurring expenses with your team." : "Sign in to continue to your subscription workspace."}</p>
           </div>
