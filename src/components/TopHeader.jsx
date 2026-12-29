@@ -13,8 +13,10 @@ export default function TopHeader({
   onSelectSubscription,
 }) {
   const [notifOpen, setNotifOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const inputRef = useRef(null);
-  const popoverRef = useRef(null);
+  const notifRef = useRef(null);
+  const searchRef = useRef(null);
 
   const today = new Date(new Date().toISOString().slice(0, 10));
   const twoWeeksOut = new Date(today);
@@ -27,17 +29,33 @@ export default function TopHeader({
     return Boolean(sub.reminderEnabled) || isSoon;
   });
 
+  const query = search.trim().toLowerCase();
+  const matches = query
+    ? subscriptions.filter(
+        (sub) =>
+          sub.name.toLowerCase().includes(query) ||
+          (sub.category || "").toLowerCase().includes(query)
+      )
+    : [];
+
   useEffect(() => {
     const onKeyDown = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         inputRef.current?.focus();
+        setSearchOpen(true);
       }
-      if (e.key === "Escape") setNotifOpen(false);
+      if (e.key === "Escape") {
+        setNotifOpen(false);
+        setSearchOpen(false);
+      }
     };
     const onClickOutside = (e) => {
-      if (popoverRef.current && !popoverRef.current.contains(e.target)) {
+      if (notifRef.current && !notifRef.current.contains(e.target)) {
         setNotifOpen(false);
+      }
+      if (searchRef.current && !searchRef.current.contains(e.target)) {
+        setSearchOpen(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -58,20 +76,60 @@ export default function TopHeader({
       </div>
 
       <div className="flex items-center gap-2.5 sm:gap-3">
-        <label className="search-field">
-          <Search size={16} className="shrink-0 text-gray-400" />
-          <input
-            ref={inputRef}
-            type="search"
-            value={search}
-            onChange={(event) => onSearch(event.target.value)}
-            placeholder="Search subscriptions..."
-            aria-label="Search subscriptions"
-          />
-          <kbd className="hidden rounded border border-gray-200 px-1.5 py-0.5 text-[10px] text-gray-400 md:block">Ctrl K</kbd>
-        </label>
+        <div className="relative" ref={searchRef}>
+          <label className="search-field">
+            <Search size={16} className="shrink-0 text-gray-400" />
+            <input
+              ref={inputRef}
+              type="search"
+              value={search}
+              onFocus={() => setSearchOpen(true)}
+              onChange={(event) => {
+                onSearch(event.target.value);
+                setSearchOpen(true);
+              }}
+              placeholder="Search subscriptions..."
+              aria-label="Search subscriptions"
+            />
+          </label>
 
-        <div className="relative" ref={popoverRef}>
+          {searchOpen && query.length > 0 && (
+            <div className="absolute left-0 right-0 mt-2 w-72 rounded-2xl border border-gray-200 bg-white p-2.5 shadow-lg z-30">
+              <div className="flex items-center justify-between border-b border-gray-100 pb-1.5 px-1">
+                <span className="text-[11px] font-semibold text-gray-900">Matching Subscriptions</span>
+                <span className="text-[10px] font-medium text-gray-500">{matches.length} found</span>
+              </div>
+              {matches.length === 0 ? (
+                <p className="px-2 py-4 text-center text-xs text-gray-500">No subscriptions match "{search}"</p>
+              ) : (
+                <ul className="mt-1.5 max-h-60 divide-y divide-gray-100 overflow-y-auto">
+                  {matches.map((sub) => (
+                    <li key={sub.id}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSearchOpen(false);
+                          onSelectSubscription?.(sub.id);
+                        }}
+                        className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-left hover:bg-gray-50"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-medium text-gray-900">{sub.name}</p>
+                          <p className="text-[10px] text-gray-500">{sub.category} · {sub.status}</p>
+                        </div>
+                        <span className="shrink-0 text-xs font-semibold text-gray-900">
+                          {formatCurrency(sub.amount)}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+        </div>
+
+        <div className="relative" ref={notifRef}>
           <button
             type="button"
             onClick={() => setNotifOpen((prev) => !prev)}
