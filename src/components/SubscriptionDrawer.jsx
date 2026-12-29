@@ -217,7 +217,7 @@ export default function SubscriptionDrawer({
                       <span>Amount (USD)</span>
                       <div className="relative">
                         <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">$</span>
-                        <input className="pl-7" type="number" min="0.01" step="0.01" value={draft.amount} onChange={(event) => setDraft((current) => ({ ...current, amount: event.target.value }))} autoFocus />
+                        <input className="!pl-9" style={{ paddingLeft: "2.25rem" }} type="number" min="0.01" step="0.01" value={draft.amount} onChange={(event) => setDraft((current) => ({ ...current, amount: event.target.value }))} autoFocus />
                       </div>
                     </label>
                     <div className="grid gap-3 sm:grid-cols-2">
