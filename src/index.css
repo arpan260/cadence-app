@@ -68,7 +68,7 @@ button {
 
 .search-field {
   display: flex;
-  width: min(290px, 27vw);
+  width: clamp(110px, 28vw, 290px);
   height: 38px;
   align-items: center;
   gap: 9px;
@@ -100,6 +100,14 @@ button {
 
 .search-field input::-webkit-search-cancel-button {
   cursor: pointer;
+}
+
+@media (max-width: 639px) {
+  .search-field-expanded {
+    width: 100%;
+    padding-right: 38px;
+    box-shadow: 0 8px 24px rgb(17 24 39 / 12%);
+  }
 }
 
 .form-field {
@@ -198,6 +206,10 @@ button {
 
   .table-scroll tbody td:first-child {
     grid-column: 1 / -1;
+  }
+
+  .table-scroll tbody td:first-child > div {
+    min-width: 0;
   }
 
   .table-scroll tbody td:first-child::before {

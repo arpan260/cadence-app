@@ -64,7 +64,7 @@ export default function AuthPage({ initialError = "", install }) {
     try {
       const { error: authError } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: window.location.origin },
+        options: { redirectTo: new URL("/app", window.location.origin).toString() },
       });
 
       if (authError) throw authError;

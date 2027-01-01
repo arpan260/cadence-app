@@ -73,7 +73,7 @@ export default function AddSubscriptionModal({ open, onClose, onAdd }) {
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center overflow-y-auto bg-slate-950/40 p-4 backdrop-blur-[2px]" onMouseDown={(event) => { if (!submitting && event.target === event.currentTarget) onClose(); }}>
-      <section role="dialog" aria-modal="true" aria-labelledby="modal-title" className="w-full max-w-[480px] rounded-2xl border border-gray-200 bg-white p-5 shadow-2xl sm:p-6">
+      <section role="dialog" aria-modal="true" aria-labelledby="modal-title" className="max-h-[calc(100dvh-2rem)] w-full max-w-[480px] overflow-y-auto overscroll-contain rounded-2xl border border-gray-200 bg-white p-5 shadow-2xl sm:p-6">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id="modal-title" className="text-[18px] font-semibold tracking-tight text-gray-950">Add subscription</h2>

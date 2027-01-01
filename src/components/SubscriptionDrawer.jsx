@@ -193,7 +193,7 @@ export default function SubscriptionDrawer({
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <h2 id="subscription-drawer-title" className="text-[17px] font-semibold tracking-tight text-gray-950">{subscription.name}</h2>
+                  <h2 id="subscription-drawer-title" className="break-words text-[17px] font-semibold tracking-tight text-gray-950">{subscription.name}</h2>
                   <span className={`rounded-full px-2 py-1 text-[9px] font-medium ${categoryStyles[subscription.category] ?? "bg-gray-100 text-gray-600"}`}>{subscription.category}</span>
                 </div>
                 <span className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[10px] font-medium ${statusStyles[subscription.status] ?? statusStyles.Active}`}>

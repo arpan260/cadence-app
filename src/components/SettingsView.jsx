@@ -50,7 +50,7 @@ export default function SettingsView({ userName, userEmail, subscriptions = [] }
   };
 
   return (
-    <form onSubmit={handleSave} className="mx-auto max-w-4xl space-y-5 pt-6 pb-8">
+    <form onSubmit={handleSave} className="mx-auto max-w-4xl space-y-5 px-4 pt-6 pb-8 sm:px-7 lg:px-9">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-gray-400">WORKSPACE & ACCOUNT</p>
@@ -102,7 +102,7 @@ export default function SettingsView({ userName, userEmail, subscriptions = [] }
           <div className="rounded-xl bg-gray-50 p-3 space-y-1.5">
             <div className="flex justify-between text-[11px]">
               <span className="text-gray-600">Current monthly run-rate</span>
-              <span className="font-semibold text-gray-900">{formatCurrency(activeMonthlySpend)} / {formatCurrency(Number(monthlyBudget) || 0)}</span>
+              <span className="min-w-0 break-all text-right font-semibold text-gray-900">{formatCurrency(activeMonthlySpend)} / {formatCurrency(Number(monthlyBudget) || 0)}</span>
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200">
               <div style={{ width: `${budgetPct}%`, backgroundColor: budgetPct > 90 ? "#EF4444" : "#4F46E5" }} className="h-full rounded-full transition-all" />

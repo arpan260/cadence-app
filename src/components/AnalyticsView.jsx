@@ -119,7 +119,7 @@ export default function AnalyticsView({ subscriptions }) {
             const yearlyHeight = month.yearly / chartMax * 180;
             return (
               <div className="flex min-w-0 flex-col items-center" key={`${month.year}-${month.label}`}>
-                <span className="mb-2 truncate text-[9px] font-medium text-gray-500">{formatCurrency(month.total)}</span>
+                <span className="mb-2 w-full break-all text-center text-[8px] font-medium leading-3 text-gray-500 sm:text-[9px]">{formatCurrency(month.total)}</span>
                 <div className="flex h-[180px] w-full items-end justify-center border-b border-gray-200 bg-[linear-gradient(to_top,#f3f4f6_1px,transparent_1px)] bg-[length:100%_25%]">
                   <div
                     className="flex w-8 max-w-full flex-col-reverse overflow-hidden rounded-t-md sm:w-12"
@@ -151,7 +151,7 @@ export default function AnalyticsView({ subscriptions }) {
               <div key={category.name}>
                 <div className="mb-1.5 flex items-center justify-between gap-3 text-[10px]">
                   <span className="flex items-center gap-2 font-medium text-gray-700"><i className="h-2 w-2 rounded-full" style={{ backgroundColor: category.color }} />{category.name}</span>
-                  <span className="text-gray-500">{formatCurrency(category.amount)}</span>
+                  <span className="max-w-[60%] break-all text-right text-gray-500">{formatCurrency(category.amount)}</span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-gray-100">
                   <div className="h-full rounded-full transition-all" style={{ width: `${analytics.annualSpend ? category.amount / analytics.annualSpend * 100 : 0}%`, backgroundColor: category.color }} />

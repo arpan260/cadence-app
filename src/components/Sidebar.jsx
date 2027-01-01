@@ -43,7 +43,7 @@ export default function Sidebar({ activePage, activeCount, userName, userEmail, 
         <div className="mx-3 mt-4 flex items-center gap-3 rounded-xl border border-gray-200 px-3 py-3">
           <span className="grid h-9 w-9 place-items-center rounded-lg bg-violet-100 text-xs font-bold text-violet-700">{initials}</span>
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-[12px] font-semibold text-gray-900">{userName}&apos;s Workspace</span>
+            <span className="block break-words text-[12px] font-semibold text-gray-900">{userName}&apos;s Workspace</span>
             <span className="mt-0.5 block truncate text-[11px] text-gray-500">Personal plan</span>
           </span>
         </div>
@@ -77,8 +77,8 @@ export default function Sidebar({ activePage, activeCount, userName, userEmail, 
           <div className="flex items-center gap-3 border-t border-gray-100 px-2 pt-4">
             <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-indigo-100 text-[10px] font-bold text-indigo-700">{initials}</div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[11px] font-semibold text-gray-900">{userName}</p>
-              <p className="mt-0.5 truncate text-[10px] text-gray-500" title={userEmail}>{userEmail}</p>
+              <p className="break-words text-[11px] font-semibold text-gray-900">{userName}</p>
+              <p className="mt-0.5 break-all text-[10px] text-gray-500" title={userEmail}>{userEmail}</p>
             </div>
             <button onClick={onSignOut} disabled={signingOut} className="rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 disabled:opacity-50" aria-label="Sign out" title="Sign out">
               <LogOut size={15} />

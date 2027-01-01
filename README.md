@@ -59,7 +59,7 @@ To enable Google sign-in:
 
 1. Create a Google OAuth client and add `https://<project-ref>.supabase.co/auth/v1/callback` as an authorized redirect URI in Google Cloud.
 2. Enable Google under Supabase Authentication → Providers and enter that OAuth client's ID and secret.
-3. Add `https://cadence-app-orpin.vercel.app/` and `http://127.0.0.1:5173/` to Supabase's allowed redirect URLs.
+3. Keep the site URL at `https://cadence-app-orpin.vercel.app/` and add `https://cadence-app-orpin.vercel.app/app` and `http://127.0.0.1:5173/app` to Supabase's allowed redirect URLs.
 
 Keep the Google client secret in Supabase; it does not belong in the frontend `.env`.
 

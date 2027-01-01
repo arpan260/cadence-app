@@ -43,7 +43,7 @@ export default function CategoryChart({ totals, monthlySpend }) {
         {totals.map(({ name, color, amount }) => (
           <div key={name} className="flex items-center justify-between gap-3">
             <span className="flex items-center gap-2 text-[11px] text-gray-600"><i className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />{name}</span>
-            <span className="text-[11px] font-semibold text-gray-800">{formatCurrency(amount)}</span>
+            <span className="max-w-[60%] break-all text-right text-[11px] font-semibold text-gray-800">{formatCurrency(amount)}</span>
           </div>
         ))}
       </div>

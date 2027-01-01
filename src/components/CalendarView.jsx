@@ -93,8 +93,8 @@ export default function CalendarView({ subscriptions, onSelectSubscription }) {
                         aria-label={`Open ${charge.subscription.name}, ${formatCurrency(charge.amount)}, due ${formatDate(charge.date)}`}
                         className={`flex w-full min-w-0 flex-col items-start overflow-hidden rounded border px-1 py-1 text-left text-[8px] leading-tight transition hover:brightness-[0.97] sm:flex-row sm:items-center sm:justify-between sm:gap-1 sm:px-1.5 sm:text-[9px] ${categoryStyles[charge.subscription.category] ?? "border-gray-200 bg-gray-50 text-gray-700"}`}
                       >
-                        <span className="w-full truncate font-medium">{charge.subscription.name}</span>
-                        <span className="max-w-full truncate font-semibold">{formatCurrency(charge.amount)}</span>
+                        <span className="w-full break-words font-medium">{charge.subscription.name}</span>
+                        <span className="max-w-full break-words font-semibold">{formatCurrency(charge.amount)}</span>
                       </button>
                     ))}
                   </div>
@@ -140,7 +140,7 @@ export default function CalendarView({ subscriptions, onSelectSubscription }) {
                       {new Date(`${charge.date}T00:00:00Z`).getUTCDate()}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-[11px] font-semibold text-gray-800">{charge.subscription.name}</span>
+                      <span className="block break-words text-[11px] font-semibold text-gray-800">{charge.subscription.name}</span>
                       <span className="mt-0.5 block text-[9px] text-gray-500">{formatDate(charge.date)} · {charge.subscription.billingCycle}</span>
                     </span>
                     <span className="shrink-0 text-[11px] font-semibold text-gray-900">{formatCurrency(charge.amount)}</span>

@@ -120,7 +120,7 @@ export default function SubscriptionsView({ subscriptions = [], search = "", onS
                         <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-md ${service.color}`}>
                           <ServiceIcon size={14} strokeWidth={2} />
                         </span>
-                        <span className="text-[11px] font-semibold text-gray-800">{subscription.name}</span>
+                        <span className="min-w-0 break-words text-[11px] font-semibold text-gray-800">{subscription.name}</span>
                       </div>
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5" data-label="Category">

@@ -71,7 +71,7 @@ export default function RenewalsTable({ subscriptions, search, onViewCalendar, o
                   <td className="whitespace-nowrap py-3.5 pl-5 pr-4" data-label="Service">
                     <div className="flex items-center gap-2.5">
                       <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-md ${service.color}`}><ServiceIcon size={14} strokeWidth={2} /></span>
-                      <span className="text-[11px] font-semibold text-gray-800">{subscription.name}</span>
+                      <span className="min-w-0 break-words text-[11px] font-semibold text-gray-800">{subscription.name}</span>
                     </div>
                   </td>
                   <td className="whitespace-nowrap px-4 py-3.5" data-label="Category"><span className={`rounded-full px-2 py-1 text-[9px] font-medium ${categoryStyles[subscription.category] ?? "bg-gray-100 text-gray-600"}`}>{subscription.category}</span></td>

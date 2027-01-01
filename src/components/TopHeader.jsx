@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef, useState } from "react";
-import { Bell, CalendarClock, CheckCircle2, Menu, Plus, Search } from "lucide-react";
+import { Bell, CalendarClock, CheckCircle2, Menu, Plus, Search, X } from "lucide-react";
 import { formatCurrency, formatDate } from "../utils/format.js";
 
 export default function TopHeader({
@@ -14,6 +14,7 @@ export default function TopHeader({
 }) {
   const [notifOpen, setNotifOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [searchFocused, setSearchFocused] = useState(false);
   const inputRef = useRef(null);
   const notifRef = useRef(null);
   const searchRef = useRef(null);
@@ -43,11 +44,14 @@ export default function TopHeader({
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         inputRef.current?.focus();
+        setSearchFocused(true);
         setSearchOpen(true);
       }
       if (e.key === "Escape") {
         setNotifOpen(false);
         setSearchOpen(false);
+        setSearchFocused(false);
+        inputRef.current?.blur();
       }
     };
     const onClickOutside = (e) => {
@@ -56,6 +60,7 @@ export default function TopHeader({
       }
       if (searchRef.current && !searchRef.current.contains(e.target)) {
         setSearchOpen(false);
+        setSearchFocused(false);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -67,23 +72,29 @@ export default function TopHeader({
   }, []);
 
   return (
-    <header className="sticky top-0 z-20 flex h-[76px] items-center justify-between gap-4 border-b border-gray-200 bg-white/95 px-4 backdrop-blur sm:px-7 lg:px-9">
-      <div className="flex min-w-0 items-center gap-3">
+    <header className="sticky top-0 z-20 flex h-[76px] items-center justify-between gap-2 border-b border-gray-200 bg-white/95 px-3 backdrop-blur sm:gap-4 sm:px-7 lg:px-9">
+      <div className={`flex min-w-0 items-center gap-2 sm:gap-3 ${searchFocused ? "invisible sm:visible" : ""}`}>
         <button className="icon-button lg:hidden" aria-label="Open navigation menu" onClick={onMenuOpen}>
           <Menu size={19} />
         </button>
         <h1 className="truncate text-[15px] font-semibold text-gray-900">{pageTitle}</h1>
       </div>
 
-      <div className="flex items-center gap-2.5 sm:gap-3">
-        <div className="relative" ref={searchRef}>
-          <label className="search-field">
+      <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-3">
+        <div
+          className={`min-w-0 ${searchFocused ? "absolute inset-x-3 top-[19px] z-50 sm:static sm:inset-auto sm:z-auto" : "relative"}`}
+          ref={searchRef}
+        >
+          <label className={`search-field ${searchFocused ? "search-field-expanded" : ""}`}>
             <Search size={16} className="shrink-0 text-gray-400" />
             <input
               ref={inputRef}
               type="search"
               value={search}
-              onFocus={() => setSearchOpen(true)}
+              onFocus={() => {
+                setSearchFocused(true);
+                setSearchOpen(true);
+              }}
               onChange={(event) => {
                 onSearch(event.target.value);
                 setSearchOpen(true);
@@ -92,9 +103,23 @@ export default function TopHeader({
               aria-label="Search subscriptions"
             />
           </label>
+          {searchFocused && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchFocused(false);
+                setSearchOpen(false);
+                inputRef.current?.blur();
+              }}
+              className="absolute right-2 top-1/2 z-10 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-md text-gray-400 hover:bg-gray-100 sm:hidden"
+              aria-label="Close search"
+            >
+              <X size={15} />
+            </button>
+          )}
 
           {searchOpen && query.length > 0 && (
-            <div className="absolute left-0 right-0 mt-2 w-72 rounded-2xl border border-gray-200 bg-white p-2.5 shadow-lg z-30">
+            <div className="fixed left-4 right-4 top-[84px] z-[60] w-auto rounded-2xl border border-gray-200 bg-white p-2.5 shadow-lg sm:absolute sm:left-0 sm:right-auto sm:top-full sm:mt-2 sm:w-80">
               <div className="flex items-center justify-between border-b border-gray-100 pb-1.5 px-1">
                 <span className="text-[11px] font-semibold text-gray-900">Matching Subscriptions</span>
                 <span className="text-[10px] font-medium text-gray-500">{matches.length} found</span>
@@ -109,12 +134,13 @@ export default function TopHeader({
                         type="button"
                         onClick={() => {
                           setSearchOpen(false);
+                          setSearchFocused(false);
                           onSelectSubscription?.(sub.id);
                         }}
                         className="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-2 text-left hover:bg-gray-50"
                       >
-                        <div className="min-w-0">
-                          <p className="truncate text-xs font-medium text-gray-900">{sub.name}</p>
+                        <div className="min-w-0 flex-1">
+                          <p className="min-w-0 break-words text-xs font-medium text-gray-900">{sub.name}</p>
                           <p className="text-[10px] text-gray-500">{sub.category} · {sub.status}</p>
                         </div>
                         <span className="shrink-0 text-xs font-semibold text-gray-900">
@@ -133,7 +159,7 @@ export default function TopHeader({
           <button
             type="button"
             onClick={() => setNotifOpen((prev) => !prev)}
-            className="icon-button relative"
+            className="icon-button relative shrink-0"
             aria-label={`Notifications (${alerts.length})`}
           >
             <Bell size={18} />
@@ -143,7 +169,7 @@ export default function TopHeader({
           </button>
 
           {notifOpen && (
-            <div className="absolute right-0 mt-2 w-80 rounded-2xl border border-gray-200 bg-white p-3 shadow-lg z-30">
+            <div className="fixed left-4 right-4 top-[84px] z-[60] w-auto rounded-2xl border border-gray-200 bg-white p-3 shadow-lg sm:absolute sm:left-auto sm:right-0 sm:top-full sm:mt-2 sm:w-80">
               <div className="flex items-center justify-between border-b border-gray-100 pb-2">
                 <span className="text-xs font-semibold text-gray-900">Renewal Reminders</span>
                 <span className="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-600">
@@ -169,8 +195,8 @@ export default function TopHeader({
                         }}
                         className="flex w-full items-start justify-between gap-2 rounded-lg px-2 py-2 text-left hover:bg-gray-50"
                       >
-                        <div className="min-w-0">
-                          <p className="truncate text-xs font-medium text-gray-900">{sub.name}</p>
+                        <div className="min-w-0 flex-1">
+                          <p className="min-w-0 break-words text-xs font-medium text-gray-900">{sub.name}</p>
                           <p className="mt-0.5 flex items-center gap-1 text-[10px] text-gray-500">
                             <CalendarClock size={11} /> Next charge: {formatDate(sub.nextCharge)}
                           </p>
@@ -188,7 +214,7 @@ export default function TopHeader({
         </div>
 
         <button
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 sm:text-[13px]"
+          className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 sm:text-[13px]"
           onClick={onAdd}
           disabled={addDisabled}
         >

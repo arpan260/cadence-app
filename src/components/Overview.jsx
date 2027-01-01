@@ -9,7 +9,7 @@ export default function Overview({ subscriptions, monthlySpend, upcomingCount, u
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-indigo-600">{new Date().toLocaleDateString('en-GB', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' })} · {new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</p>
-          <h2 className="mt-2 text-[23px] font-semibold tracking-[-0.05em] text-gray-950 sm:text-[26px]">{(() => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; })()}, {userName}</h2>
+          <h2 className="mt-2 break-words text-[23px] font-semibold tracking-[-0.05em] text-gray-950 sm:text-[26px]">{(() => { const h = new Date().getHours(); return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'; })()}, {userName}</h2>
           <p className="mt-1.5 text-[12px] text-gray-500">Here’s what’s coming up across your workspace.</p>
         </div>
         <button className="inline-flex h-9 items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 text-[11px] font-medium text-gray-600 shadow-sm transition hover:border-gray-300 hover:bg-gray-50">
