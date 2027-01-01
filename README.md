@@ -63,6 +63,10 @@ To enable Google sign-in:
 
 Keep the Google client secret in Supabase; it does not belong in the frontend `.env`.
 
+## Currency preferences
+
+Cadence supports common global currencies and formats amounts with `Intl.NumberFormat`. A signed-in user's selected display currency is saved in browser storage and synced to Supabase auth metadata; amounts are reformatted but are not converted using exchange rates.
+
 For signup anti-abuse enforcement, run [`supabase/signup-validation.sql`](supabase/signup-validation.sql), then select `public.block_disallowed_signup_emails` under Supabase Authentication → Hooks → Before User Created. The client-side check improves signup feedback; the Auth Hook is required to enforce the policy against direct API requests.
 
 ### Run the app

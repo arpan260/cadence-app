@@ -7,10 +7,10 @@ const cardDetails = [
   { title: "Active Subscriptions", icon: CreditCard, tone: "violet" },
 ];
 
-export default function KpiCards({ monthlySpend, upcomingCount, upcomingAmount, activeCount, trialCount }) {
+export default function KpiCards({ monthlySpend, upcomingCount, upcomingAmount, activeCount, trialCount, currency }) {
   const values = [
-    { value: formatCurrency(monthlySpend), detail: null },
-    { value: `${upcomingCount} bills`, detail: `${formatCurrency(upcomingAmount)} total due` },
+    { value: formatCurrency(monthlySpend, currency), detail: null },
+    { value: `${upcomingCount} bills`, detail: `${formatCurrency(upcomingAmount, currency)} total due` },
     { value: `${activeCount} active`, detail: `${trialCount} trials ending soon` },
   ];
 

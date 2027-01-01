@@ -26,7 +26,7 @@ function getCalendarDays(year, month) {
   )));
 }
 
-export default function CalendarView({ subscriptions, onSelectSubscription }) {
+export default function CalendarView({ subscriptions, currency, onSelectSubscription }) {
   const [month, setMonth] = useState(() => new Date(Date.UTC(2026, 11, 1)));
   const year = month.getUTCFullYear();
   const monthIndex = month.getUTCMonth();
@@ -89,12 +89,12 @@ export default function CalendarView({ subscriptions, onSelectSubscription }) {
                       <button
                         key={`${dateKey}-${charge.subscription.id}`}
                         onClick={() => onSelectSubscription(charge.subscription.id)}
-                        title={`${charge.subscription.name} · ${formatCurrency(charge.amount)}`}
-                        aria-label={`Open ${charge.subscription.name}, ${formatCurrency(charge.amount)}, due ${formatDate(charge.date)}`}
+                        title={`${charge.subscription.name} · ${formatCurrency(charge.amount, currency)}`}
+                        aria-label={`Open ${charge.subscription.name}, ${formatCurrency(charge.amount, currency)}, due ${formatDate(charge.date)}`}
                         className={`flex w-full min-w-0 flex-col items-start overflow-hidden rounded border px-1 py-1 text-left text-[8px] leading-tight transition hover:brightness-[0.97] sm:flex-row sm:items-center sm:justify-between sm:gap-1 sm:px-1.5 sm:text-[9px] ${categoryStyles[charge.subscription.category] ?? "border-gray-200 bg-gray-50 text-gray-700"}`}
                       >
                         <span className="w-full break-words font-medium">{charge.subscription.name}</span>
-                        <span className="max-w-full break-words font-semibold">{formatCurrency(charge.amount)}</span>
+                        <span className="max-w-full break-words font-semibold">{formatCurrency(charge.amount, currency)}</span>
                       </button>
                     ))}
                   </div>
@@ -116,7 +116,7 @@ export default function CalendarView({ subscriptions, onSelectSubscription }) {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-[11px] font-medium text-gray-500">Total due this month</p>
-                <p className="mt-2 text-[27px] font-semibold tracking-[-0.05em] text-gray-950">{formatCurrency(totalDue)}</p>
+                <p className="mt-2 text-[27px] font-semibold tracking-[-0.05em] text-gray-950">{formatCurrency(totalDue, currency)}</p>
                 <p className="mt-1 text-[10px] text-gray-500">{charges.length} scheduled charge{charges.length === 1 ? "" : "s"} in {monthLabel}</p>
               </div>
               <span className="grid h-9 w-9 place-items-center rounded-lg bg-indigo-50 text-indigo-600"><CircleDollarSign size={17} /></span>
@@ -143,7 +143,7 @@ export default function CalendarView({ subscriptions, onSelectSubscription }) {
                       <span className="block break-words text-[11px] font-semibold text-gray-800">{charge.subscription.name}</span>
                       <span className="mt-0.5 block text-[9px] text-gray-500">{formatDate(charge.date)} · {charge.subscription.billingCycle}</span>
                     </span>
-                    <span className="shrink-0 text-[11px] font-semibold text-gray-900">{formatCurrency(charge.amount)}</span>
+                    <span className="shrink-0 text-[11px] font-semibold text-gray-900">{formatCurrency(charge.amount, currency)}</span>
                   </button>
                 ))}
               </div>

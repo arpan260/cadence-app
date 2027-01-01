@@ -1,5 +1,6 @@
 ﻿import { useState } from "react";
-import { Cloud, Film, Figma, MoreHorizontal, Music2, Palette, Plus, Zap } from "lucide-react";
+import { MoreHorizontal, Plus } from "lucide-react";
+import { getServicePresentation } from "../data/servicePresets.js";
 import { formatCurrency, formatDate } from "../utils/format.js";
 
 const categoryStyles = {
@@ -7,13 +8,6 @@ const categoryStyles = {
   Cloud: "bg-cyan-50 text-cyan-700",
   Entertainment: "bg-amber-50 text-amber-700",
   Utilities: "bg-emerald-50 text-emerald-700",
-};
-
-const serviceIcons = {
-  "Figma Pro": { Icon: Figma, color: "bg-violet-50 text-violet-600" },
-  "AWS Cloud": { Icon: Cloud, color: "bg-orange-50 text-orange-600" },
-  Netflix: { Icon: Film, color: "bg-rose-50 text-rose-600" },
-  "Spotify Duo": { Icon: Music2, color: "bg-emerald-50 text-emerald-600" },
 };
 
 const statusStyles = {
@@ -24,7 +18,7 @@ const statusStyles = {
 
 const FILTERS = ["All", "Active", "Trial Ending", "Paused"];
 
-export default function SubscriptionsView({ subscriptions = [], search = "", onSelectSubscription, onAdd }) {
+export default function SubscriptionsView({ subscriptions = [], search = "", currency, onSelectSubscription, onAdd }) {
   const [statusFilter, setStatusFilter] = useState("All");
   const query = search.trim().toLowerCase();
 
@@ -75,7 +69,7 @@ export default function SubscriptionsView({ subscriptions = [], search = "", onS
           </div>
           <div className="text-right">
             <p className="text-[10px] font-medium uppercase tracking-wider text-gray-400">Filtered Monthly Run-Rate</p>
-            <p className="text-sm font-semibold text-gray-900">{formatCurrency(monthlyTotal)} / mo</p>
+            <p className="text-sm font-semibold text-gray-900">{formatCurrency(monthlyTotal, currency)} / mo</p>
           </div>
         </div>
 
@@ -96,10 +90,7 @@ export default function SubscriptionsView({ subscriptions = [], search = "", onS
             </thead>
             <tbody>
               {filteredSubscriptions.map((subscription) => {
-                const service = serviceIcons[subscription.name] ?? {
-                  Icon: subscription.category === "Cloud" ? Cloud : subscription.category === "Utilities" ? Zap : Palette,
-                  color: "bg-indigo-50 text-indigo-600",
-                };
+                const service = getServicePresentation(subscription.name, subscription.category);
                 const ServiceIcon = service.Icon;
                 return (
                   <tr
@@ -135,7 +126,7 @@ export default function SubscriptionsView({ subscriptions = [], search = "", onS
                       {formatDate(subscription.nextCharge)}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5 text-[10px] font-semibold text-gray-800" data-label="Amount">
-                      {formatCurrency(subscription.amount)}
+                      {formatCurrency(subscription.amount, currency)}
                     </td>
                     <td className="whitespace-nowrap px-4 py-3.5" data-label="Status">
                       <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[9px] font-medium ${statusStyles[subscription.status] ?? statusStyles.Active}`}>
@@ -184,7 +175,7 @@ export default function SubscriptionsView({ subscriptions = [], search = "", onS
           <span>
             {filteredSubscriptions.length} subscription{filteredSubscriptions.length === 1 ? "" : "s"} shown
           </span>
-          <span>All amounts in GBP</span>
+          <span>All amounts in {currency}</span>
         </div>
       </section>
     </div>

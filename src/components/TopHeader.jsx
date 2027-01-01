@@ -1,5 +1,6 @@
 ﻿import { useEffect, useRef, useState } from "react";
 import { Bell, CalendarClock, CheckCircle2, Menu, Plus, Search, X } from "lucide-react";
+import CurrencySelector from "./CurrencySelector.jsx";
 import { formatCurrency, formatDate } from "../utils/format.js";
 
 export default function TopHeader({
@@ -10,6 +11,8 @@ export default function TopHeader({
   onMenuOpen,
   addDisabled = false,
   subscriptions = [],
+  currency,
+  onCurrencyChange,
   onSelectSubscription,
 }) {
   const [notifOpen, setNotifOpen] = useState(false);
@@ -99,7 +102,7 @@ export default function TopHeader({
                 onSearch(event.target.value);
                 setSearchOpen(true);
               }}
-              placeholder="Search subscriptions..."
+              placeholder="Search"
               aria-label="Search subscriptions"
             />
           </label>
@@ -144,7 +147,7 @@ export default function TopHeader({
                           <p className="text-[10px] text-gray-500">{sub.category} · {sub.status}</p>
                         </div>
                         <span className="shrink-0 text-xs font-semibold text-gray-900">
-                          {formatCurrency(sub.amount)}
+                          {formatCurrency(sub.amount, currency)}
                         </span>
                       </button>
                     </li>
@@ -154,6 +157,8 @@ export default function TopHeader({
             </div>
           )}
         </div>
+
+        <CurrencySelector currency={currency} onChange={onCurrencyChange} compact />
 
         <div className="relative" ref={notifRef}>
           <button
@@ -202,7 +207,7 @@ export default function TopHeader({
                           </p>
                         </div>
                         <span className="shrink-0 text-xs font-semibold text-gray-900">
-                          {formatCurrency(sub.amount)}
+                          {formatCurrency(sub.amount, currency)}
                         </span>
                       </button>
                     </li>
@@ -214,13 +219,13 @@ export default function TopHeader({
         </div>
 
         <button
+          aria-label="Add subscription"
           className="inline-flex h-10 shrink-0 items-center gap-2 rounded-lg bg-indigo-600 px-3.5 text-xs font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus:outline-none focus:ring-4 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 sm:text-[13px]"
           onClick={onAdd}
           disabled={addDisabled}
         >
           <Plus size={16} strokeWidth={2.2} />
-          <span className="hidden sm:inline">Add Subscription</span>
-          <span className="sm:hidden">Add</span>
+          <span className="sr-only sm:not-sr-only">Add Subscription</span>
         </button>
       </div>
     </header>

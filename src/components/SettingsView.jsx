@@ -1,9 +1,9 @@
 ﻿import { useState } from "react";
 import { Check, Download, KeyRound, ShieldCheck, Sliders, User } from "lucide-react";
-import { formatCurrency } from "../utils/format.js";
+import { formatCurrency, getCurrencySymbol } from "../utils/format.js";
 import { supabase } from "../lib/supabase.js";
 
-export default function SettingsView({ userName, userEmail, subscriptions = [] }) {
+export default function SettingsView({ userName, userEmail, subscriptions = [], currency }) {
   const [workspaceName, setWorkspaceName] = useState(() => localStorage.getItem("cadence_workspace_"+userEmail) || `${userName}'s Workspace`);
   const [monthlyBudget, setMonthlyBudget] = useState(() => localStorage.getItem("cadence_budget_"+userEmail) || "500");
   const [savedToast, setSavedToast] = useState("");
@@ -34,7 +34,7 @@ export default function SettingsView({ userName, userEmail, subscriptions = [] }
   };
 
   const handleExportCsv = () => {
-    const headers = ["Name", "Category", "Amount (GBP)", "Billing Cycle", "Next Charge", "Status"];
+    const headers = ["Name", "Category", `Amount (${currency})`, "Billing Cycle", "Next Charge", "Status"];
     const rows = subscriptions.map((s) =>
       [s.name, s.category, s.amount, s.billingCycle, s.nextCharge, s.status]
         .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
@@ -96,19 +96,20 @@ export default function SettingsView({ userName, userEmail, subscriptions = [] }
             <h3 className="text-xs font-semibold text-gray-900">Monthly Budget & Currency</h3>
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-gray-600 mb-1">Monthly spending target (GBP)</label>
+            <label className="block text-[11px] font-medium text-gray-600 mb-1">Monthly spending target ({getCurrencySymbol(currency)})</label>
             <input type="number" min="0" step="10" value={monthlyBudget} onChange={(e) => setMonthlyBudget(e.target.value)} className="w-full rounded-lg border border-gray-200 px-3 py-2 text-xs text-gray-900 focus:border-indigo-500 focus:outline-none" />
           </div>
           <div className="rounded-xl bg-gray-50 p-3 space-y-1.5">
             <div className="flex justify-between text-[11px]">
               <span className="text-gray-600">Current monthly run-rate</span>
-              <span className="min-w-0 break-all text-right font-semibold text-gray-900">{formatCurrency(activeMonthlySpend)} / {formatCurrency(Number(monthlyBudget) || 0)}</span>
+              <span className="min-w-0 break-all text-right font-semibold text-gray-900">{formatCurrency(activeMonthlySpend, currency)} / {formatCurrency(Number(monthlyBudget) || 0, currency)}</span>
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200">
               <div style={{ width: `${budgetPct}%`, backgroundColor: budgetPct > 90 ? "#EF4444" : "#4F46E5" }} className="h-full rounded-full transition-all" />
             </div>
           </div>
-          <p className="text-[11px] text-gray-500">Primary billing currency: <strong className="text-gray-800">GBP (£)</strong></p>
+          <p className="text-[11px] text-gray-500">Display currency: <strong className="text-gray-800">{currency} ({getCurrencySymbol(currency)})</strong></p>
+          <p className="text-[10px] leading-4 text-gray-400">Changing currency updates formatting only; it does not convert existing amounts.</p>
         </section>
       </div>
 

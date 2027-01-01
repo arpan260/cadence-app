@@ -3,7 +3,7 @@ import KpiCards from "./KpiCards.jsx";
 import RenewalsTable from "./RenewalsTable.jsx";
 import CategoryChart from "./CategoryChart.jsx";
 
-export default function Overview({ subscriptions, monthlySpend, upcomingCount, upcomingAmount, activeCount, trialCount, categoryBreakdown, search, userName, onViewCalendar, onSelectSubscription }) {
+export default function Overview({ subscriptions, currency, monthlySpend, upcomingCount, upcomingAmount, activeCount, trialCount, categoryBreakdown, search, userName, onViewCalendar, onSelectSubscription }) {
   return (
     <div className="mx-auto max-w-[1440px] px-4 pb-8 pt-7 sm:px-7 lg:px-9 lg:pt-8">
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
@@ -28,11 +28,11 @@ export default function Overview({ subscriptions, monthlySpend, upcomingCount, u
         </section>
       )}
 
-      <KpiCards monthlySpend={monthlySpend} upcomingCount={upcomingCount} upcomingAmount={upcomingAmount} activeCount={activeCount} trialCount={trialCount} />
+      <KpiCards currency={currency} monthlySpend={monthlySpend} upcomingCount={upcomingCount} upcomingAmount={upcomingAmount} activeCount={activeCount} trialCount={trialCount} />
 
       <div className="mt-5 grid items-start gap-5 xl:grid-cols-[minmax(0,1.8fr)_minmax(280px,1fr)]">
-        <RenewalsTable subscriptions={subscriptions} search={search} onViewCalendar={onViewCalendar} onSelectSubscription={onSelectSubscription} />
-        <CategoryChart totals={categoryBreakdown} monthlySpend={monthlySpend} />
+        <RenewalsTable subscriptions={subscriptions} search={search} currency={currency} onViewCalendar={onViewCalendar} onSelectSubscription={onSelectSubscription} />
+        <CategoryChart totals={categoryBreakdown} monthlySpend={monthlySpend} currency={currency} />
       </div>
     </div>
   );

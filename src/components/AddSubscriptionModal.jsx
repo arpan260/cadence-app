@@ -1,5 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
+import { SERVICE_PRESETS, getServicePresentation } from "../data/servicePresets.js";
+import { getCurrencySymbol } from "../utils/format.js";
+
+const categoryStyles = {
+  Software: "bg-indigo-50 text-indigo-700",
+  Cloud: "bg-cyan-50 text-cyan-700",
+  Entertainment: "bg-amber-50 text-amber-700",
+  Utilities: "bg-emerald-50 text-emerald-700",
+};
 
 const emptyForm = {
   name: "",
@@ -10,10 +19,23 @@ const emptyForm = {
   status: "Active",
 };
 
-export default function AddSubscriptionModal({ open, onClose, onAdd }) {
+export default function AddSubscriptionModal({ open, onClose, onAdd, currency = "GBP" }) {
   const [form, setForm] = useState(emptyForm);
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [serviceSuggestionsOpen, setServiceSuggestionsOpen] = useState(false);
+  const serviceFieldRef = useRef(null);
+  const serviceQuery = form.name.trim().toLowerCase();
+  const filteredPresets = useMemo(() => SERVICE_PRESETS.filter((preset) =>
+    !serviceQuery ||
+    preset.name.toLowerCase().includes(serviceQuery) ||
+    preset.category.toLowerCase().includes(serviceQuery) ||
+    preset.aliases?.some((alias) => alias.toLowerCase().includes(serviceQuery)),
+  ).slice(0, 8), [serviceQuery]);
+  const customPresentation = getServicePresentation(form.name, form.category);
+  const exactPresetMatch = SERVICE_PRESETS.some((preset) =>
+    [preset.name, ...(preset.aliases ?? [])].some((name) => name.toLowerCase() === serviceQuery),
+  );
 
   useEffect(() => {
     if (!open) return undefined;
@@ -28,8 +50,20 @@ export default function AddSubscriptionModal({ open, onClose, onAdd }) {
     if (!open) {
       setForm(emptyForm);
       setError("");
+      setServiceSuggestionsOpen(false);
     }
   }, [open]);
+
+  useEffect(() => {
+    if (!serviceSuggestionsOpen) return undefined;
+    const handleOutsideClick = (event) => {
+      if (serviceFieldRef.current && !serviceFieldRef.current.contains(event.target)) {
+        setServiceSuggestionsOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutsideClick);
+    return () => document.removeEventListener("mousedown", handleOutsideClick);
+  }, [serviceSuggestionsOpen]);
 
   if (!open) return null;
 
@@ -82,15 +116,79 @@ export default function AddSubscriptionModal({ open, onClose, onAdd }) {
           <button onClick={onClose} disabled={submitting} className="icon-button -mr-1 -mt-1 disabled:opacity-50" aria-label="Close dialog"><X size={17} /></button>
         </div>
         <form className="mt-6 space-y-4" onSubmit={submit}>
-          <label className="form-field">
-            <span>Service name</span>
-            <input autoFocus name="name" value={form.name} onChange={update} placeholder="e.g. Figma Pro" />
-          </label>
+          <div className="form-field relative" ref={serviceFieldRef}>
+            <label htmlFor="subscription-service-name" className="mb-[7px] block text-[11px] font-semibold text-gray-700">
+              Service name
+            </label>
+            <input
+              id="subscription-service-name"
+              autoFocus
+              autoComplete="off"
+              name="name"
+              value={form.name}
+              onFocus={() => setServiceSuggestionsOpen(true)}
+              onChange={(event) => {
+                update(event);
+                setServiceSuggestionsOpen(true);
+              }}
+              aria-autocomplete="list"
+              aria-controls="service-preset-list"
+              aria-expanded={serviceSuggestionsOpen}
+              placeholder="Search or enter a service"
+            />
+            {serviceSuggestionsOpen && (
+              <div id="service-preset-list" role="listbox" className="absolute inset-x-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl">
+                {filteredPresets.map((preset) => {
+                  const { Icon, color } = getServicePresentation(preset.name, preset.category);
+                  return (
+                    <button
+                      key={preset.name}
+                      type="button"
+                      role="option"
+                      aria-selected={preset.name.toLowerCase() === serviceQuery}
+                      onClick={() => {
+                        setForm((current) => ({ ...current, name: preset.name, category: preset.category }));
+                        setServiceSuggestionsOpen(false);
+                      }}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition hover:bg-gray-50"
+                    >
+                      <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${color}`} aria-hidden="true">
+                        <Icon size={16} />
+                      </span>
+                      <span className="min-w-0 flex-1 break-words text-[11px] font-medium text-gray-800">{preset.name}</span>
+                      <span className={`shrink-0 rounded-full px-2 py-1 text-[9px] font-medium ${categoryStyles[preset.category]}`}>
+                        {preset.category}
+                      </span>
+                    </button>
+                  );
+                })}
+                {serviceQuery && !exactPresetMatch && (
+                  <div className="border-t border-gray-100 pt-1.5">
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={false}
+                      onClick={() => setServiceSuggestionsOpen(false)}
+                      className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition hover:bg-gray-50"
+                    >
+                      <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${customPresentation.color}`} aria-hidden="true">
+                        <customPresentation.Icon size={16} />
+                      </span>
+                      <span className="min-w-0 flex-1 break-words text-[11px] text-gray-700">Use “{form.name}” as a custom service</span>
+                      <span className={`shrink-0 rounded-full px-2 py-1 text-[9px] font-medium ${categoryStyles[form.category]}`}>
+                        {form.category}
+                      </span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <label className="form-field">
-              <span>Amount (GBP)</span>
+              <span>Amount</span>
               <div className="relative">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">£</span>
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">{getCurrencySymbol(currency)}</span>
                 <input className="!pl-9" style={{ paddingLeft: "2.25rem" }} name="amount" type="number" step="0.01" min="0.01" value={form.amount} onChange={update} placeholder="0.00" />
               </div>
             </label>

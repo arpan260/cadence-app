@@ -1,6 +1,6 @@
 import { formatCurrency } from "../utils/format.js";
 
-export default function CategoryChart({ totals, monthlySpend }) {
+export default function CategoryChart({ totals, monthlySpend, currency }) {
   const circumference = 2 * Math.PI * 43;
   let runningOffset = 0;
   const segments = totals.map((category) => {
@@ -35,7 +35,7 @@ export default function CategoryChart({ totals, monthlySpend }) {
           ))}
         </svg>
         <div className="col-start-1 row-start-1 text-center">
-          <p className="text-[21px] font-semibold tracking-[-0.05em] text-gray-900">{formatCurrency(monthlySpend)}</p>
+          <p className="text-[21px] font-semibold tracking-[-0.05em] text-gray-900">{formatCurrency(monthlySpend, currency)}</p>
           <p className="mt-0.5 text-[10px] text-gray-400">per month</p>
         </div>
       </div>
@@ -43,7 +43,7 @@ export default function CategoryChart({ totals, monthlySpend }) {
         {totals.map(({ name, color, amount }) => (
           <div key={name} className="flex items-center justify-between gap-3">
             <span className="flex items-center gap-2 text-[11px] text-gray-600"><i className="h-2 w-2 rounded-full" style={{ backgroundColor: color }} />{name}</span>
-            <span className="max-w-[60%] break-all text-right text-[11px] font-semibold text-gray-800">{formatCurrency(amount)}</span>
+            <span className="max-w-[60%] break-all text-right text-[11px] font-semibold text-gray-800">{formatCurrency(amount, currency)}</span>
           </div>
         ))}
       </div>

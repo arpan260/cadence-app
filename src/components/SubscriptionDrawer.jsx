@@ -1,19 +1,14 @@
 ﻿import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
-  Cloud,
   Download,
-  Film,
-  Figma,
-  Music2,
-  Palette,
   Pause,
   Play,
   Trash2,
   X,
-  Zap,
 } from "lucide-react";
-import { formatCurrency, formatDate } from "../utils/format.js";
+import { getServicePresentation } from "../data/servicePresets.js";
+import { formatCurrency, formatDate, getCurrencySymbol } from "../utils/format.js";
 
 const categoryStyles = {
   Software: "bg-indigo-50 text-indigo-700",
@@ -27,20 +22,6 @@ const statusStyles = {
   "Trial Ending": "bg-amber-50 text-amber-700",
   Paused: "bg-gray-100 text-gray-600",
 };
-
-const serviceIcons = {
-  "Figma Pro": { Icon: Figma, color: "bg-violet-50 text-violet-600" },
-  "AWS Cloud": { Icon: Cloud, color: "bg-orange-50 text-orange-600" },
-  Netflix: { Icon: Film, color: "bg-rose-50 text-rose-600" },
-  "Spotify Duo": { Icon: Music2, color: "bg-emerald-50 text-emerald-600" },
-};
-
-function getServiceIcon(subscription) {
-  return serviceIcons[subscription.name] ?? {
-    Icon: subscription.category === "Cloud" ? Cloud : subscription.category === "Utilities" ? Zap : Palette,
-    color: "bg-indigo-50 text-indigo-600",
-  };
-}
 
 function getInvoiceHistory(subscription) {
   const [year, month, day] = subscription.nextCharge.split("-").map(Number);
@@ -68,6 +49,7 @@ export default function SubscriptionDrawer({
   onToggleStatus,
   onToggleReminder,
   onDelete,
+  currency = "GBP",
 }) {
   const open = Boolean(subscription);
   const [editing, setEditing] = useState(false);
@@ -111,7 +93,19 @@ export default function SubscriptionDrawer({
   );
 
   const notifyReceipt = (invoice) => {
-    if (subscription && invoice) { const r="CAD-"+String(subscription.id||"001").slice(0,6).toUpperCase()+"-"+invoice.date; const h="<!doctype html><html><head><meta charset=utf-8><title>Receipt "+r+"</title><style>body{font-family:system-ui,sans-serif;background:#f9fafb;padding:40px;color:#111827}.card{max-width:480px;margin:0 auto;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:32px}.badge{background:#ecfdf5;color:#047857;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}.row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f3f4f6;font-size:14px}.total{display:flex;justify-content:space-between;padding-top:16px;font-size:18px;font-weight:700}button{margin-top:24px;width:100%;background:#4f46e5;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:600;cursor:pointer}@media print{button{display:none}}</style></head><body><div class=card><div style=display:flex;justify-content:space-between;align-items:center><strong>Cadence</strong><span class=badge>Paid</span></div><h2 style=margin:20px 0 4px>Payment Receipt</h2><p style=margin:0 0 24px;color:#6b7280;font-size:13px>Receipt #"+r+"</p><div class=row><span style=color:#6b7280>Service</span><strong>"+subscription.name+"</strong></div><div class=row><span style=color:#6b7280>Category</span><span>"+subscription.category+"</span></div><div class=row><span style=color:#6b7280>Billing cycle</span><span>"+subscription.billingCycle+"</span></div><div class=row><span style=color:#6b7280>Payment date</span><span>"+formatDate(invoice.date)+"</span></div><div class=row><span style=color:#6b7280>Payment method</span><span>Auto-pay active</span></div><div class=total><span>Amount paid (GBP)</span><span>"+formatCurrency(invoice.amount)+"</span></div><button onclick=window.print()>Print / Save as PDF</button></div></body></html>"; const b=new Blob([h],{type:"text/html;charset=utf-8;"}); const u=URL.createObjectURL(b); const a=document.createElement("a"); a.href=u; a.download="cadence-receipt-"+subscription.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"-"+invoice.date+".html"; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u); } 
+    if (subscription && invoice) {
+      const receiptNumber = `CAD-${String(subscription.id || "001").slice(0, 6).toUpperCase()}-${invoice.date}`;
+      const html = `<!doctype html><html><head><meta charset="utf-8"><title>Receipt ${receiptNumber}</title><style>body{font-family:system-ui,sans-serif;background:#f9fafb;padding:40px;color:#111827}.card{max-width:480px;margin:0 auto;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:32px}.badge{background:#ecfdf5;color:#047857;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px}.row{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f3f4f6;font-size:14px}.total{display:flex;justify-content:space-between;padding-top:16px;font-size:18px;font-weight:700}button{margin-top:24px;width:100%;background:#4f46e5;color:#fff;border:none;padding:12px;border-radius:10px;font-weight:600;cursor:pointer}@media print{button{display:none}}</style></head><body><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><strong>Cadence</strong><span class="badge">Paid</span></div><h2 style="margin:20px 0 4px">Payment Receipt</h2><p style="margin:0 0 24px;color:#6b7280;font-size:13px">Receipt #${receiptNumber}</p><div class="row"><span style="color:#6b7280">Service</span><strong>${subscription.name}</strong></div><div class="row"><span style="color:#6b7280">Category</span><span>${subscription.category}</span></div><div class="row"><span style="color:#6b7280">Billing cycle</span><span>${subscription.billingCycle}</span></div><div class="row"><span style="color:#6b7280">Payment date</span><span>${formatDate(invoice.date)}</span></div><div class="row"><span style="color:#6b7280">Payment method</span><span>Auto-pay active</span></div><div class="total"><span>Amount paid (${currency})</span><span>${formatCurrency(invoice.amount, currency)}</span></div><button onclick="window.print()">Print / Save as PDF</button></div></body></html>`;
+      const blob = new Blob([html], { type: "text/html;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `cadence-receipt-${subscription.name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${invoice.date}.html`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+    }
     if (toastTimer.current) window.clearTimeout(toastTimer.current);
     setToast("Receipt downloaded");
     toastTimer.current = window.setTimeout(() => setToast(""), 2400);
@@ -165,7 +159,7 @@ export default function SubscriptionDrawer({
     if (deleted) onClose();
   };
 
-  const service = subscription ? getServiceIcon(subscription) : null;
+  const service = subscription ? getServicePresentation(subscription.name, subscription.category) : null;
   const ServiceIcon = service?.Icon;
 
   return (
@@ -215,9 +209,9 @@ export default function SubscriptionDrawer({
                 {editing ? (
                   <form className="space-y-3" onSubmit={saveChanges}>
                     <label className="form-field">
-                      <span>Amount (GBP)</span>
+                      <span>Amount</span>
                       <div className="relative">
-                        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">Â£</span>
+                        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">{getCurrencySymbol(currency)}</span>
                         <input className="pl-7" style={{paddingLeft:"2.25rem"}} type="number" min="0.01" step="0.01" value={draft.amount} onChange={(event) => setDraft((current) => ({ ...current, amount: event.target.value }))} autoFocus />
                       </div>
                     </label>
@@ -244,7 +238,7 @@ export default function SubscriptionDrawer({
                     <div className="flex items-end justify-between gap-3 border-b border-gray-200 pb-4">
                       <div>
                         <p className="text-[10px] text-gray-500">Subscription amount</p>
-                        <p className="mt-1 text-[27px] font-semibold tracking-[-0.06em] text-gray-950">{formatCurrency(subscription.amount)}</p>
+                        <p className="mt-1 text-[27px] font-semibold tracking-[-0.06em] text-gray-950">{formatCurrency(subscription.amount, currency)}</p>
                       </div>
                       <span className="mb-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[10px] font-medium text-gray-600">{subscription.billingCycle}</span>
                     </div>
@@ -272,7 +266,7 @@ export default function SubscriptionDrawer({
                     <h3 className="text-xs font-semibold text-gray-900">Billing history</h3>
                     <p className="mt-1 text-[10px] text-gray-500">Your last three invoices.</p>
                   </div>
-                  <span className="rounded-md bg-gray-100 px-2 py-1 text-[9px] font-medium text-gray-500">GBP</span>
+                  <span className="rounded-md bg-gray-100 px-2 py-1 text-[9px] font-medium text-gray-500">{currency}</span>
                 </div>
                 <div className="divide-y divide-gray-100 rounded-xl border border-gray-200">
                   {invoices.map((invoice, index) => (
@@ -282,7 +276,7 @@ export default function SubscriptionDrawer({
                         <p className="text-[11px] font-medium text-gray-800">{formatDate(invoice.date)}</p>
                         <p className="mt-0.5 text-[9px] text-gray-400">Paid Â· Auto-pay active</p>
                       </div>
-                      <span className="text-[11px] font-semibold text-gray-800">{formatCurrency(invoice.amount)}</span>
+                      <span className="text-[11px] font-semibold text-gray-800">{formatCurrency(invoice.amount, currency)}</span>
                       <button onClick={() => notifyReceipt(invoice)} className="rounded-md p-1.5 text-gray-400 transition hover:bg-indigo-50 hover:text-indigo-600" aria-label={`Download receipt for ${formatDate(invoice.date)}`}>
                         <Download size={15} />
                       </button>

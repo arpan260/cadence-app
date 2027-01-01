@@ -1,4 +1,5 @@
-import { ArrowUpRight, Cloud, Film, Figma, MoreHorizontal, Music2, Palette, Zap } from "lucide-react";
+import { ArrowUpRight, MoreHorizontal } from "lucide-react";
+import { getServicePresentation } from "../data/servicePresets.js";
 import { formatCurrency, formatDate } from "../utils/format.js";
 
 const categoryStyles = {
@@ -8,20 +9,13 @@ const categoryStyles = {
   Utilities: "bg-emerald-50 text-emerald-700",
 };
 
-const serviceIcons = {
-  "Figma Pro": { Icon: Figma, color: "bg-violet-50 text-violet-600" },
-  "AWS Cloud": { Icon: Cloud, color: "bg-orange-50 text-orange-600" },
-  Netflix: { Icon: Film, color: "bg-rose-50 text-rose-600" },
-  "Spotify Duo": { Icon: Music2, color: "bg-emerald-50 text-emerald-600" },
-};
-
 const statusStyles = {
   Active: "bg-emerald-50 text-emerald-700",
   "Trial Ending": "bg-amber-50 text-amber-700",
   Paused: "bg-gray-100 text-gray-600",
 };
 
-export default function RenewalsTable({ subscriptions, search, onViewCalendar, onSelectSubscription }) {
+export default function RenewalsTable({ subscriptions, search, currency, onViewCalendar, onSelectSubscription }) {
   const query = search.trim().toLowerCase();
   const visibleSubscriptions = subscriptions
     .filter((subscription) => subscription.isUpcoming || subscription.isNew)
@@ -52,7 +46,7 @@ export default function RenewalsTable({ subscriptions, search, onViewCalendar, o
           </thead>
           <tbody>
             {visibleSubscriptions.map((subscription) => {
-              const service = serviceIcons[subscription.name] ?? { Icon: subscription.category === "Cloud" ? Cloud : subscription.category === "Utilities" ? Zap : Palette, color: "bg-indigo-50 text-indigo-600" };
+              const service = getServicePresentation(subscription.name, subscription.category);
               const ServiceIcon = service.Icon;
               return (
                 <tr
@@ -77,7 +71,7 @@ export default function RenewalsTable({ subscriptions, search, onViewCalendar, o
                   <td className="whitespace-nowrap px-4 py-3.5" data-label="Category"><span className={`rounded-full px-2 py-1 text-[9px] font-medium ${categoryStyles[subscription.category] ?? "bg-gray-100 text-gray-600"}`}>{subscription.category}</span></td>
                   <td className="whitespace-nowrap px-4 py-3.5 text-[10px] text-gray-500" data-label="Billing cycle">{subscription.billingCycle}</td>
                   <td className="whitespace-nowrap px-4 py-3.5 text-[10px] text-gray-500" data-label="Next charge">{formatDate(subscription.nextCharge)}</td>
-                  <td className="whitespace-nowrap px-4 py-3.5 text-[10px] font-semibold text-gray-800" data-label="Amount">{formatCurrency(subscription.amount)}</td>
+                  <td className="whitespace-nowrap px-4 py-3.5 text-[10px] font-semibold text-gray-800" data-label="Amount">{formatCurrency(subscription.amount, currency)}</td>
                   <td className="whitespace-nowrap px-4 py-3.5" data-label="Status">
                     <span className={`inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[9px] font-medium ${statusStyles[subscription.status] ?? statusStyles.Active}`}>
                       <span className={`h-1.5 w-1.5 rounded-full ${subscription.status === "Active" ? "bg-emerald-500" : subscription.status === "Trial Ending" ? "bg-amber-500" : "bg-gray-400"}`} />
@@ -96,7 +90,7 @@ export default function RenewalsTable({ subscriptions, search, onViewCalendar, o
       </div>
       <div className="flex items-center justify-between border-t border-gray-100 px-5 py-3 text-[9px] text-gray-400">
         <span>{visibleSubscriptions.length} subscription{visibleSubscriptions.length === 1 ? "" : "s"} shown</span>
-        <span>All amounts in GBP</span>
+        <span>All amounts in {currency}</span>
       </div>
     </section>
   );

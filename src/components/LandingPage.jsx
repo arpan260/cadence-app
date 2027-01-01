@@ -1,4 +1,6 @@
 import { ArrowRight, BarChart3, CalendarDays, ShieldCheck, Wallet } from "lucide-react";
+import CurrencySelector from "./CurrencySelector.jsx";
+import { getCurrencySymbol } from "../utils/format.js";
 
 const features = [
   {
@@ -23,7 +25,7 @@ const features = [
   },
 ];
 
-export default function LandingPage({ hasSession = false }) {
+export default function LandingPage({ hasSession = false, currency = "GBP", onCurrencyChange, currencyError = "" }) {
   const workspaceHref = hasSession ? "/app" : "/login";
 
   return (
@@ -38,6 +40,7 @@ export default function LandingPage({ hasSession = false }) {
         <nav className="flex items-center gap-5">
           <a href="#features" className="hidden text-xs font-medium text-gray-600 hover:text-gray-950 sm:inline">Features</a>
           <a href="/privacy" className="hidden text-xs font-medium text-gray-600 hover:text-gray-950 sm:inline">Privacy</a>
+          <CurrencySelector currency={currency} onChange={onCurrencyChange} compact />
           <a href={workspaceHref} className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 text-xs font-semibold text-white transition hover:bg-indigo-700">
             {hasSession ? "Open workspace" : "Sign in"}
             <ArrowRight size={14} />
@@ -46,6 +49,7 @@ export default function LandingPage({ hasSession = false }) {
       </header>
 
       <main>
+        {currencyError && <p className="mx-auto max-w-6xl px-5 text-xs text-rose-700 sm:px-8" role="alert">{currencyError}</p>}
         <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-14 sm:px-8 sm:pt-20 lg:grid-cols-[1.02fr_.98fr] lg:gap-16 lg:pb-28 lg:pt-24">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-indigo-100 bg-indigo-50 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.12em] text-indigo-700">
@@ -83,7 +87,7 @@ export default function LandingPage({ hasSession = false }) {
               <div className="mt-4 grid grid-cols-2 gap-3">
                 <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-3.5">
                   <p className="text-[9px] font-medium text-gray-500">Monthly spend</p>
-                  <p className="mt-2 text-xl font-semibold tracking-tight text-gray-950">£—</p>
+                  <p className="mt-2 text-xl font-semibold tracking-tight text-gray-950">{getCurrencySymbol(currency)}—</p>
                   <p className="mt-1 text-[9px] text-gray-400">Your recurring run rate</p>
                 </div>
                 <div className="rounded-xl border border-gray-100 bg-gray-50/70 p-3.5">

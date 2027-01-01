@@ -14,7 +14,7 @@ import TopHeader from "./components/TopHeader.jsx";
 import { categoryTotals, getActiveCount, getMonthlySpend, getTrialCount, getUpcomingRenewalSummary } from "./data/subscriptions.js";
 import { createSubscription as insertSubscription, deleteSubscription as removeSubscription, fetchSubscriptions, updateSubscription as persistSubscription } from "./lib/subscriptionsApi.js";
 import { isSupabaseConfigured, supabase } from "./lib/supabase.js";
-import { formatUserName } from "./utils/format.js";
+import { DEFAULT_CURRENCY, formatUserName, isCurrencyCode } from "./utils/format.js";
 import usePwaInstall from "./hooks/usePwaInstall.js";
 
 const LandingPage = lazy(() => import("./components/LandingPage.jsx"));
@@ -41,10 +41,34 @@ export default function App() {
   const [retryFetch, setRetryFetch] = useState(0);
   const [signingOut, setSigningOut] = useState(false);
   const [requestError, setRequestError] = useState("");
+  const [currency, setCurrency] = useState(() => {
+    const savedCurrency = localStorage.getItem("cadence_currency");
+    return isCurrencyCode(savedCurrency) ? savedCurrency : DEFAULT_CURRENCY;
+  });
 
   const userId = session?.user?.id;
   const userEmail = session?.user?.email ?? "";
   const userName = formatUserName(userEmail);
+
+  useEffect(() => {
+    if (!userId || !supabase) return undefined;
+
+    let active = true;
+    const profileCurrency = session.user.user_metadata?.preferred_currency;
+    if (isCurrencyCode(profileCurrency)) {
+      setCurrency(profileCurrency);
+      localStorage.setItem("cadence_currency", profileCurrency);
+      return () => { active = false; };
+    }
+
+    supabase.auth.updateUser({ data: { preferred_currency: currency } }).then(({ error }) => {
+      if (active && error) setRequestError(`Currency saved on this device but could not be synced to your account: ${error.message}`);
+    }).catch((error) => {
+      if (active) setRequestError(`Currency saved on this device but could not be synced to your account: ${error.message || "Please try again."}`);
+    });
+
+    return () => { active = false; };
+  }, [userId]);
 
   useEffect(() => {
     const isPrivacyPage = pathname === "/privacy";
@@ -223,11 +247,28 @@ export default function App() {
     setSearch("");
   };
 
+  const changeCurrency = async (nextCurrency) => {
+    if (!isCurrencyCode(nextCurrency)) throw new RangeError(`Unsupported currency: ${nextCurrency}`);
+    setCurrency(nextCurrency);
+    setRequestError("");
+    localStorage.setItem("cadence_currency", nextCurrency);
+    if (!userId || !supabase) return;
+
+    try {
+      const { error } = await supabase.auth.updateUser({
+        data: { preferred_currency: nextCurrency },
+      });
+      if (error) throw error;
+    } catch (error) {
+      setRequestError(`Currency saved on this device but could not be synced to your account: ${error.message || "Please try again."}`);
+    }
+  };
+
   if (pathname === "/privacy") {
     return <Suspense fallback={<PublicPageFallback />}><PrivacyPage /></Suspense>;
   }
   if (pathname === "/" || (pathname !== "/login" && pathname !== "/app")) {
-    return <Suspense fallback={<PublicPageFallback />}><LandingPage hasSession={Boolean(session)} /></Suspense>;
+    return <Suspense fallback={<PublicPageFallback />}><LandingPage hasSession={Boolean(session)} currency={currency} onCurrencyChange={changeCurrency} currencyError={requestError} /></Suspense>;
   }
 
   if (authLoading) {
@@ -245,6 +286,8 @@ export default function App() {
       <Sidebar
         activePage={page}
         activeCount={activeCount}
+        currency={currency}
+        onCurrencyChange={changeCurrency}
         userName={userName}
         userEmail={userEmail}
         install={pwaInstall}
@@ -263,6 +306,8 @@ export default function App() {
           onMenuOpen={() => setSidebarOpen(true)}
           addDisabled={subscriptionsLoading || subscriptionsLoadError}
           subscriptions={subscriptions}
+          currency={currency}
+          onCurrencyChange={changeCurrency}
           onSelectSubscription={setSelectedSubscriptionId}
         />
         <main>
@@ -288,6 +333,7 @@ export default function App() {
           ) : page === "Overview" ? (
             <Overview
               subscriptions={subscriptions}
+              currency={currency}
               monthlySpend={monthlySpend}
               upcomingCount={upcoming.count}
               upcomingAmount={upcoming.amount}
@@ -300,17 +346,18 @@ export default function App() {
               onSelectSubscription={setSelectedSubscriptionId}
             />
           ) : page === "Analytics" ? (
-            <AnalyticsView subscriptions={subscriptions} />
+            <AnalyticsView subscriptions={subscriptions} currency={currency} />
           ) : page === "Calendar" ? (
-            <CalendarView subscriptions={subscriptions} onSelectSubscription={setSelectedSubscriptionId} />
+            <CalendarView subscriptions={subscriptions} currency={currency} onSelectSubscription={setSelectedSubscriptionId} />
           ) : (
-            page === "Settings" ? <SettingsView userName={userName} userEmail={userEmail} subscriptions={subscriptions} /> : page === "Subscriptions" ? <SubscriptionsView subscriptions={subscriptions} search={search} onSelectSubscription={setSelectedSubscriptionId} onAdd={() => setModalOpen(true)} /> : <PlaceholderPage page={page} onBack={() => navigate("Overview")} />
+            page === "Settings" ? <SettingsView userName={userName} userEmail={userEmail} subscriptions={subscriptions} currency={currency} /> : page === "Subscriptions" ? <SubscriptionsView subscriptions={subscriptions} search={search} currency={currency} onSelectSubscription={setSelectedSubscriptionId} onAdd={() => setModalOpen(true)} /> : <PlaceholderPage page={page} onBack={() => navigate("Overview")} />
           )}
         </main>
       </div>
-      <AddSubscriptionModal open={modalOpen} onClose={closeModal} onAdd={addSubscription} />
+      <AddSubscriptionModal open={modalOpen} onClose={closeModal} onAdd={addSubscription} currency={currency} />
       <SubscriptionDrawer
         subscription={selectedSubscription}
+        currency={currency}
         onClose={closeDrawer}
         onUpdate={updateSubscription}
         onToggleStatus={toggleSubscriptionStatus}

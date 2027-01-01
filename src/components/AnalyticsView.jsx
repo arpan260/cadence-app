@@ -31,7 +31,7 @@ function getProjectedMonths(subscriptions, now = new Date()) {
   });
 }
 
-export default function AnalyticsView({ subscriptions }) {
+export default function AnalyticsView({ subscriptions, currency }) {
   const activeSubscriptions = useMemo(
     () => subscriptions.filter((subscription) => subscription.status === "Active"),
     [subscriptions],
@@ -79,7 +79,7 @@ export default function AnalyticsView({ subscriptions }) {
             <p className="text-[11px] font-medium text-gray-500">Projected annual spend</p>
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-indigo-50 text-indigo-600"><ChartNoAxesCombined size={16} /></span>
           </div>
-          <p className="mt-4 text-[26px] font-semibold tracking-[-0.05em] text-gray-950">{formatCurrency(analytics.annualSpend)}</p>
+          <p className="mt-4 text-[26px] font-semibold tracking-[-0.05em] text-gray-950">{formatCurrency(analytics.annualSpend, currency)}</p>
           <p className="mt-1 text-[10px] text-gray-500">Monthly plans × 12 + yearly plans × 1</p>
         </section>
         <section className="surface-card p-5">
@@ -89,7 +89,7 @@ export default function AnalyticsView({ subscriptions }) {
           </div>
           <p className="mt-4 text-[20px] font-semibold tracking-[-0.04em] text-gray-950">{analytics.highestCategory?.amount ? analytics.highestCategory.name : "No active spend"}</p>
           <p className="mt-1 text-[10px] text-gray-500">
-            {formatCurrency(analytics.highestCategory?.amount ?? 0)} · {analytics.annualSpend ? Math.round(analytics.highestCategory.amount / analytics.annualSpend * 100) : 0}% of annual total
+            {formatCurrency(analytics.highestCategory?.amount ?? 0, currency)} · {analytics.annualSpend ? Math.round(analytics.highestCategory.amount / analytics.annualSpend * 100) : 0}% of annual total
           </p>
         </section>
         <section className="surface-card p-5">
@@ -97,7 +97,7 @@ export default function AnalyticsView({ subscriptions }) {
             <p className="text-[11px] font-medium text-gray-500">Average monthly cost</p>
             <span className="grid h-8 w-8 place-items-center rounded-lg bg-emerald-50 text-emerald-600"><ArrowDownRight size={16} /></span>
           </div>
-          <p className="mt-4 text-[26px] font-semibold tracking-[-0.05em] text-gray-950">{formatCurrency(analytics.averageMonthly)}</p>
+          <p className="mt-4 text-[26px] font-semibold tracking-[-0.05em] text-gray-950">{formatCurrency(analytics.averageMonthly, currency)}</p>
           <p className="mt-1 text-[10px] text-gray-500">Per active subscription</p>
         </section>
       </div>
@@ -119,14 +119,14 @@ export default function AnalyticsView({ subscriptions }) {
             const yearlyHeight = month.yearly / chartMax * 180;
             return (
               <div className="flex min-w-0 flex-col items-center" key={`${month.year}-${month.label}`}>
-                <span className="mb-2 w-full break-all text-center text-[8px] font-medium leading-3 text-gray-500 sm:text-[9px]">{formatCurrency(month.total)}</span>
+                <span className="mb-2 w-full break-all text-center text-[8px] font-medium leading-3 text-gray-500 sm:text-[9px]">{formatCurrency(month.total, currency)}</span>
                 <div className="flex h-[180px] w-full items-end justify-center border-b border-gray-200 bg-[linear-gradient(to_top,#f3f4f6_1px,transparent_1px)] bg-[length:100%_25%]">
                   <div
                     className="flex w-8 max-w-full flex-col-reverse overflow-hidden rounded-t-md sm:w-12"
                     style={{ height: `${Math.max(monthlyHeight + yearlyHeight, month.total ? 4 : 0)}px` }}
                     role="img"
-                    aria-label={`${month.label} ${month.year}: ${formatCurrency(month.total)}, including ${formatCurrency(month.monthly)} monthly and ${formatCurrency(month.yearly)} yearly`}
-                    title={`${month.label} ${month.year}: ${formatCurrency(month.total)}`}
+                    aria-label={`${month.label} ${month.year}: ${formatCurrency(month.total, currency)}, including ${formatCurrency(month.monthly, currency)} monthly and ${formatCurrency(month.yearly, currency)} yearly`}
+                    title={`${month.label} ${month.year}: ${formatCurrency(month.total, currency)}`}
                   >
                     {month.monthly > 0 && <span className="block bg-indigo-500" style={{ height: `${monthlyHeight}px` }} />}
                     {month.yearly > 0 && <span className="block bg-amber-400" style={{ height: `${yearlyHeight}px` }} />}
@@ -151,7 +151,7 @@ export default function AnalyticsView({ subscriptions }) {
               <div key={category.name}>
                 <div className="mb-1.5 flex items-center justify-between gap-3 text-[10px]">
                   <span className="flex items-center gap-2 font-medium text-gray-700"><i className="h-2 w-2 rounded-full" style={{ backgroundColor: category.color }} />{category.name}</span>
-                  <span className="max-w-[60%] break-all text-right text-gray-500">{formatCurrency(category.amount)}</span>
+                  <span className="max-w-[60%] break-all text-right text-gray-500">{formatCurrency(category.amount, currency)}</span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-gray-100">
                   <div className="h-full rounded-full transition-all" style={{ width: `${analytics.annualSpend ? category.amount / analytics.annualSpend * 100 : 0}%`, backgroundColor: category.color }} />
@@ -173,11 +173,11 @@ export default function AnalyticsView({ subscriptions }) {
           <div className="mt-5 space-y-4">
             <div className="flex items-center justify-between gap-3">
               <span className="flex items-center gap-2 text-[11px] text-gray-600"><i className="h-2.5 w-2.5 rounded-sm bg-indigo-500" />Monthly plans</span>
-              <span className="text-right text-[11px] font-semibold text-gray-900">{formatCurrency(analytics.monthlyCommitment)} <span className="font-normal text-gray-400">({Math.round(monthlyShare)}%)</span></span>
+              <span className="text-right text-[11px] font-semibold text-gray-900">{formatCurrency(analytics.monthlyCommitment, currency)} <span className="font-normal text-gray-400">({Math.round(monthlyShare)}%)</span></span>
             </div>
             <div className="flex items-center justify-between gap-3">
               <span className="flex items-center gap-2 text-[11px] text-gray-600"><i className="h-2.5 w-2.5 rounded-sm bg-cyan-500" />Yearly plans</span>
-              <span className="text-right text-[11px] font-semibold text-gray-900">{formatCurrency(analytics.yearlyCommitment)} <span className="font-normal text-gray-400">({Math.round(100 - monthlyShare)}%)</span></span>
+              <span className="text-right text-[11px] font-semibold text-gray-900">{formatCurrency(analytics.yearlyCommitment, currency)} <span className="font-normal text-gray-400">({Math.round(100 - monthlyShare)}%)</span></span>
             </div>
           </div>
         </section>

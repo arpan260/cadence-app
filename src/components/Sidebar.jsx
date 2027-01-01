@@ -8,6 +8,7 @@ import {
   Settings,
   X,
 } from "lucide-react";
+import CurrencySelector from "./CurrencySelector.jsx";
 import InstallAppButton from "./InstallAppButton.jsx";
 
 const navigation = [
@@ -18,7 +19,7 @@ const navigation = [
   { label: "Settings", icon: Settings },
 ];
 
-export default function Sidebar({ activePage, activeCount, userName, userEmail, install, signingOut, onSignOut, onNavigate, isOpen, onClose }) {
+export default function Sidebar({ activePage, activeCount, userName, userEmail, install, signingOut, onSignOut, onNavigate, isOpen, onClose, currency, onCurrencyChange }) {
   const initials = userName.split(/\s+/).map((part) => part.charAt(0)).join("").slice(0, 2).toUpperCase();
   return (
     <>
@@ -67,6 +68,10 @@ export default function Sidebar({ activePage, activeCount, userName, userEmail, 
               );
             })}
           </nav>
+          <div className="mt-5 border-t border-gray-100 px-3 pt-4">
+            <p className="mb-2 text-[10px] font-bold uppercase tracking-[0.12em] text-gray-400">Display currency</p>
+            <CurrencySelector currency={currency} onChange={onCurrencyChange} />
+          </div>
         </div>
 
         <div className="mt-auto px-3 pb-3">

@@ -103,10 +103,21 @@ button {
 }
 
 @media (max-width: 639px) {
+  .search-field:not(.search-field-expanded) {
+    width: clamp(78px, 22vw, 104px);
+  }
+
   .search-field-expanded {
     width: 100%;
     padding-right: 38px;
     box-shadow: 0 8px 24px rgb(17 24 39 / 12%);
+  }
+
+  .search-field-expanded input::-webkit-search-cancel-button,
+  .search-field-expanded input::-ms-clear {
+    display: none;
+    -webkit-appearance: none;
+    appearance: none;
   }
 }
 
