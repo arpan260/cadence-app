@@ -73,7 +73,7 @@ export default function PrivacyPage() {
 
           <PolicySection title="Retention and your choices">
             <p>Account and subscription information is retained while your account is active and as needed to provide the service, comply with legal obligations, resolve disputes, and protect the service. You can export your subscription list as a CSV and delete individual subscription records in the app.</p>
-            <p>Cadence does not currently offer in-app account deletion. To request deletion of your account and associated data, or to request access or correction, contact <a className="font-medium text-indigo-600 hover:text-indigo-700" href="mailto:support@cadence.app">support@cadence.app</a>. Deleting an account removes its associated subscription rows; provider backup and security records may remain for a limited period under the provider's retention practices.</p>
+            <p>Cadence does not currently offer in-app account deletion. To request deletion of your account and associated data, or to request access or correction, contact <a className="font-medium text-indigo-600 hover:text-indigo-700" href="mailto:arpan.asdev2600@gmail.com">arpan.asdev2600@gmail.com</a>. Deleting an account removes its associated subscription rows; provider backup and security records may remain for a limited period under the provider's retention practices.</p>
             <p>You can revoke Cadence's Google account access through your Google Account settings. Clearing browser local storage removes locally saved preferences and the persisted browser session, but does not delete information already stored in Supabase.</p>
           </PolicySection>
 
@@ -83,7 +83,7 @@ export default function PrivacyPage() {
           </PolicySection>
 
           <div className="pt-6 text-xs leading-6 text-gray-600">
-            <strong className="font-semibold text-gray-800">Contact.</strong> For privacy questions or requests, email <a className="font-medium text-indigo-600 hover:text-indigo-700" href="mailto:support@cadence.app">support@cadence.app</a>.
+            <strong className="font-semibold text-gray-800">Contact.</strong> For privacy questions or requests, email <a className="font-medium text-indigo-600 hover:text-indigo-700" href="mailto:arpan.asdev2600@gmail.com">arpan.asdev2600@gmail.com</a>.
           </div>
         </article>
       </main>
