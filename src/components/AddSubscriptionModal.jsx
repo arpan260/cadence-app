@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { SERVICE_PRESETS, getServicePresentation } from "../data/servicePresets.js";
+import CurrencySelector from "./CurrencySelector.jsx";
 import ServiceIcon from "./ServiceIcon.jsx";
-import { getCurrencySymbol } from "../utils/format.js";
+import { getCurrencySymbol, roundCurrencyAmount } from "../utils/format.js";
+import { convertCurrencyAmount } from "../utils/exchangeRates.js";
 
 const categoryStyles = {
   Software: "bg-indigo-50 text-indigo-700",
@@ -11,17 +13,18 @@ const categoryStyles = {
   Utilities: "bg-emerald-50 text-emerald-700",
 };
 
-const emptyForm = {
+const emptyForm = (currency) => ({
   name: "",
   category: "Software",
   amount: "",
+  billingCurrency: currency,
   billingCycle: "Monthly",
   nextCharge: "",
   status: "Active",
-};
+});
 
-export default function AddSubscriptionModal({ open, onClose, onAdd, currency = "GBP" }) {
-  const [form, setForm] = useState(emptyForm);
+export default function AddSubscriptionModal({ open, onClose, onAdd, currency = "GBP", rates }) {
+  const [form, setForm] = useState(() => emptyForm(currency));
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [serviceSuggestionsOpen, setServiceSuggestionsOpen] = useState(false);
@@ -49,11 +52,11 @@ export default function AddSubscriptionModal({ open, onClose, onAdd, currency = 
 
   useEffect(() => {
     if (!open) {
-      setForm(emptyForm);
+      setForm(emptyForm(currency));
       setError("");
       setServiceSuggestionsOpen(false);
     }
-  }, [open]);
+  }, [open, currency]);
 
   useEffect(() => {
     if (!serviceSuggestionsOpen) return undefined;
@@ -112,7 +115,7 @@ export default function AddSubscriptionModal({ open, onClose, onAdd, currency = 
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 id="modal-title" className="text-[18px] font-semibold tracking-tight text-gray-950">Add subscription</h2>
-            <p className="mt-1 text-xs text-gray-500">Add a recurring expense to your workspace.</p>
+            <p className="mt-1 text-xs text-gray-500">Enter the amount in the service&apos;s billing currency.</p>
           </div>
           <button onClick={onClose} disabled={submitting} className="icon-button -mr-1 -mt-1 disabled:opacity-50" aria-label="Close dialog"><X size={17} /></button>
         </div>
@@ -189,10 +192,24 @@ export default function AddSubscriptionModal({ open, onClose, onAdd, currency = 
             <label className="form-field">
               <span>Amount</span>
               <div className="relative">
-                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">{getCurrencySymbol(currency)}</span>
+                <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">{getCurrencySymbol(form.billingCurrency)}</span>
                 <input className="!pl-9" style={{ paddingLeft: "2.25rem" }} name="amount" type="number" step="0.01" min="0.01" value={form.amount} onChange={update} placeholder="0.00" />
               </div>
             </label>
+            <div className="form-field">
+              <span>Billing currency</span>
+              <CurrencySelector
+                currency={form.billingCurrency}
+                onChange={(billingCurrency) => setForm((current) => ({
+                  ...current,
+                  amount: current.amount
+                    ? String(roundCurrencyAmount(convertCurrencyAmount(Number(current.amount), current.billingCurrency, billingCurrency, rates), billingCurrency))
+                    : current.amount,
+                  billingCurrency,
+                }))}
+                label="Subscription billing currency"
+              />
+            </div>
             {selectFields.map((field) => (
               <label className="form-field" key={field.name}>
                 <span>{field.label}</span>

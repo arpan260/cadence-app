@@ -8,8 +8,10 @@ import {
   X,
 } from "lucide-react";
 import { getServicePresentation } from "../data/servicePresets.js";
+import CurrencySelector from "./CurrencySelector.jsx";
 import ServiceIcon from "./ServiceIcon.jsx";
-import { formatCurrency, formatDate, getCurrencySymbol } from "../utils/format.js";
+import { formatCurrency, formatDate, getCurrencySymbol, roundCurrencyAmount } from "../utils/format.js";
+import { convertCurrencyAmount } from "../utils/exchangeRates.js";
 
 const categoryStyles = {
   Software: "bg-indigo-50 text-indigo-700",
@@ -51,6 +53,7 @@ export default function SubscriptionDrawer({
   onToggleReminder,
   onDelete,
   currency = "GBP",
+  rates,
 }) {
   const open = Boolean(subscription);
   const [editing, setEditing] = useState(false);
@@ -115,7 +118,8 @@ export default function SubscriptionDrawer({
   const beginEditing = () => {
     setActionError("");
     setDraft({
-      amount: String(subscription.amount),
+      amount: String(subscription.baseAmount),
+      billingCurrency: subscription.billingCurrency,
       billingCycle: subscription.billingCycle,
       nextCharge: subscription.nextCharge,
     });
@@ -146,6 +150,7 @@ export default function SubscriptionDrawer({
     }
     const saved = await runAction(() => onUpdate(subscription.id, {
       amount,
+      billingCurrency: draft.billingCurrency,
       billingCycle: draft.billingCycle,
       nextCharge: draft.nextCharge,
     }), "Could not save changes");
@@ -211,11 +216,23 @@ export default function SubscriptionDrawer({
                     <label className="form-field">
                       <span>Amount</span>
                       <div className="relative">
-                        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">{getCurrencySymbol(currency)}</span>
+                        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-400">{getCurrencySymbol(draft.billingCurrency)}</span>
                         <input className="pl-7" style={{paddingLeft:"2.25rem"}} type="number" min="0.01" step="0.01" value={draft.amount} onChange={(event) => setDraft((current) => ({ ...current, amount: event.target.value }))} autoFocus />
                       </div>
                     </label>
                     <div className="grid gap-3 sm:grid-cols-2">
+                      <div className="form-field">
+                        <span>Billing currency</span>
+                        <CurrencySelector
+                          currency={draft.billingCurrency}
+                          onChange={(billingCurrency) => setDraft((current) => ({
+                            ...current,
+                            amount: String(roundCurrencyAmount(convertCurrencyAmount(Number(current.amount), current.billingCurrency, billingCurrency, rates), billingCurrency)),
+                            billingCurrency,
+                          }))}
+                          label="Subscription billing currency"
+                        />
+                      </div>
                       <label className="form-field">
                         <span>Billing cycle</span>
                         <select value={draft.billingCycle} onChange={(event) => setDraft((current) => ({ ...current, billingCycle: event.target.value }))}>
@@ -239,6 +256,7 @@ export default function SubscriptionDrawer({
                       <div>
                         <p className="text-[10px] text-gray-500">Subscription amount</p>
                         <p className="mt-1 text-[27px] font-semibold tracking-[-0.06em] text-gray-950">{formatCurrency(subscription.amount, currency)}</p>
+                        <p className="mt-1 text-[10px] text-gray-500">Billed as {formatCurrency(subscription.baseAmount, subscription.billingCurrency)} {subscription.billingCurrency}</p>
                       </div>
                       <span className="mb-1 rounded-lg border border-gray-200 bg-white px-2.5 py-1.5 text-[10px] font-medium text-gray-600">{subscription.billingCycle}</span>
                     </div>

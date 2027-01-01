@@ -53,6 +53,18 @@ export function getCurrencySymbol(code = DEFAULT_CURRENCY) {
   }).formatToParts(0).find((part) => part.type === "currency").value;
 }
 
+export function getCurrencyFractionDigits(code = DEFAULT_CURRENCY) {
+  const currency = getCurrency(code);
+  return new Intl.NumberFormat(currency.locale, {
+    style: "currency",
+    currency: code,
+  }).resolvedOptions().maximumFractionDigits;
+}
+
+export function roundCurrencyAmount(value, code = DEFAULT_CURRENCY) {
+  return Number(Number(value).toFixed(getCurrencyFractionDigits(code)));
+}
+
 export function formatCurrency(value, code = DEFAULT_CURRENCY) {
   const currency = getCurrency(code);
   const symbol = getCurrencySymbol(code);

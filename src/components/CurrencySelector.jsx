@@ -1,7 +1,7 @@
 import { ChevronDown } from "lucide-react";
 import { CURRENCIES, getCurrencySymbol } from "../utils/format.js";
 
-export default function CurrencySelector({ currency, onChange, compact = false }) {
+export default function CurrencySelector({ currency, onChange, compact = false, label = "Display currency" }) {
   const symbol = getCurrencySymbol(currency);
   const current = CURRENCIES.find((item) => item.code === currency);
 
@@ -22,7 +22,7 @@ export default function CurrencySelector({ currency, onChange, compact = false }
       )}
       <ChevronDown size={12} className="shrink-0 text-gray-400" aria-hidden="true" />
       <select
-        aria-label={`Display currency, currently ${current.name}`}
+        aria-label={`${label}, currently ${current.name}`}
         className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
         value={currency}
         onChange={(event) => onChange(event.target.value)}

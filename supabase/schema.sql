@@ -4,6 +4,10 @@ create table if not exists public.subscriptions (
   name text not null,
   category text not null,
   amount numeric(12, 2) not null check (amount > 0),
+  billing_currency text not null default 'GBP' check (billing_currency in (
+    'GBP', 'USD', 'EUR', 'INR', 'CAD', 'AUD', 'JPY', 'AED', 'SGD', 'NZD',
+    'CHF', 'CNY', 'HKD', 'BRL', 'MXN', 'ZAR', 'SEK', 'NOK', 'DKK', 'KRW', 'SAR'
+  )),
   billing_cycle text not null check (billing_cycle in ('Monthly', 'Yearly')),
   next_charge date not null,
   status text not null default 'Active' check (status in ('Active', 'Trial Ending', 'Paused')),

@@ -1,11 +1,17 @@
 ﻿import { useState } from "react";
 import { Check, Download, KeyRound, ShieldCheck, Sliders, User } from "lucide-react";
-import { formatCurrency, getCurrencySymbol } from "../utils/format.js";
+import CurrencySelector from "./CurrencySelector.jsx";
+import { DEFAULT_CURRENCY, formatCurrency, formatDate, getCurrencySymbol, isCurrencyCode, roundCurrencyAmount } from "../utils/format.js";
+import { FALLBACK_RATE_DATA, convertCurrencyAmount } from "../utils/exchangeRates.js";
 import { supabase } from "../lib/supabase.js";
 
-export default function SettingsView({ userName, userEmail, subscriptions = [], currency }) {
+export default function SettingsView({ userName, userEmail, subscriptions = [], currency, rates = FALLBACK_RATE_DATA.rates, exchangeRateDate = FALLBACK_RATE_DATA.asOf }) {
   const [workspaceName, setWorkspaceName] = useState(() => localStorage.getItem("cadence_workspace_"+userEmail) || `${userName}'s Workspace`);
   const [monthlyBudget, setMonthlyBudget] = useState(() => localStorage.getItem("cadence_budget_"+userEmail) || "500");
+  const [budgetCurrency, setBudgetCurrency] = useState(() => {
+    const savedCurrency = localStorage.getItem("cadence_budget_currency_"+userEmail);
+    return isCurrencyCode(savedCurrency) ? savedCurrency : DEFAULT_CURRENCY;
+  });
   const [savedToast, setSavedToast] = useState("");
   const [resetMsg, setResetMsg] = useState("");
 
@@ -13,13 +19,21 @@ export default function SettingsView({ userName, userEmail, subscriptions = [], 
     .filter((s) => s.status !== "Paused")
     .reduce((sum, s) => sum + (s.billingCycle === "Yearly" ? Number(s.amount || 0) / 12 : Number(s.amount || 0)), 0);
 
-  const budgetNum = Math.max(Number(monthlyBudget) || 0, 1);
+  const displayBudget = convertCurrencyAmount(Number(monthlyBudget) || 0, budgetCurrency, currency, rates);
+  const budgetNum = Math.max(displayBudget, 1);
   const budgetPct = Math.min(100, Math.round((activeMonthlySpend / budgetNum) * 100));
+
+  const changeBudgetCurrency = (nextCurrency) => {
+    const convertedBudget = convertCurrencyAmount(Number(monthlyBudget) || 0, budgetCurrency, nextCurrency, rates);
+    setMonthlyBudget(String(roundCurrencyAmount(convertedBudget, nextCurrency)));
+    setBudgetCurrency(nextCurrency);
+  };
 
   const handleSave = async (e) => {
     e.preventDefault();
     localStorage.setItem("cadence_workspace_"+userEmail, workspaceName.trim() || `${userName}'s Workspace`);
     localStorage.setItem("cadence_budget_"+userEmail, String(Number(monthlyBudget) || 0));
+    localStorage.setItem("cadence_budget_currency_"+userEmail, budgetCurrency);
     if (supabase) {
       await supabase.auth.updateUser({ data: { workspace_name: workspaceName.trim() } });
     }
@@ -34,9 +48,9 @@ export default function SettingsView({ userName, userEmail, subscriptions = [], 
   };
 
   const handleExportCsv = () => {
-    const headers = ["Name", "Category", `Amount (${currency})`, "Billing Cycle", "Next Charge", "Status"];
+    const headers = ["Name", "Category", `Display amount (${currency})`, "Base amount", "Billing currency", "Billing Cycle", "Next Charge", "Status"];
     const rows = subscriptions.map((s) =>
-      [s.name, s.category, s.amount, s.billingCycle, s.nextCharge, s.status]
+      [s.name, s.category, s.amount, s.baseAmount ?? s.amount, s.billingCurrency ?? DEFAULT_CURRENCY, s.billingCycle, s.nextCharge, s.status]
         .map((v) => `"${String(v ?? "").replace(/"/g, '""')}"`)
         .join(",")
     );
@@ -96,20 +110,29 @@ export default function SettingsView({ userName, userEmail, subscriptions = [], 
             <h3 className="text-xs font-semibold text-gray-900">Monthly Budget & Currency</h3>
           </div>
           <div>
-            <label className="block text-[11px] font-medium text-gray-600 mb-1">Monthly spending target ({getCurrencySymbol(currency)})</label>
+            <label className="block text-[11px] font-medium text-gray-600 mb-1">Monthly spending target ({getCurrencySymbol(budgetCurrency)})</label>
             <input type="number" min="0" step="10" value={monthlyBudget} onChange={(e) => setMonthlyBudget(e.target.value)} className="w-full rounded-lg border border-gray-200 px-3 py-2 text-xs text-gray-900 focus:border-indigo-500 focus:outline-none" />
+          </div>
+          <div className="form-field">
+            <span>Budget currency</span>
+            <CurrencySelector
+              currency={budgetCurrency}
+              onChange={changeBudgetCurrency}
+              label="Budget currency"
+            />
           </div>
           <div className="rounded-xl bg-gray-50 p-3 space-y-1.5">
             <div className="flex justify-between text-[11px]">
               <span className="text-gray-600">Current monthly run-rate</span>
-              <span className="min-w-0 break-all text-right font-semibold text-gray-900">{formatCurrency(activeMonthlySpend, currency)} / {formatCurrency(Number(monthlyBudget) || 0, currency)}</span>
+              <span className="min-w-0 break-all text-right font-semibold text-gray-900">{formatCurrency(activeMonthlySpend, currency)} / {formatCurrency(displayBudget, currency)}</span>
             </div>
             <div className="h-2 w-full overflow-hidden rounded-full bg-gray-200">
               <div style={{ width: `${budgetPct}%`, backgroundColor: budgetPct > 90 ? "#EF4444" : "#4F46E5" }} className="h-full rounded-full transition-all" />
             </div>
           </div>
           <p className="text-[11px] text-gray-500">Display currency: <strong className="text-gray-800">{currency} ({getCurrencySymbol(currency)})</strong></p>
-          <p className="text-[10px] leading-4 text-gray-400">Changing currency updates formatting only; it does not convert existing amounts.</p>
+          <p className="text-[10px] leading-4 text-gray-400">Exchange rates dated {formatDate(exchangeRateDate)}.</p>
+          <p className="text-[10px] leading-4 text-gray-400">Subscription and budget amounts stay stored in their billing currencies and convert for display using exchange rates.</p>
         </section>
       </div>
 

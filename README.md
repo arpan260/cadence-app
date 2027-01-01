@@ -59,13 +59,15 @@ To enable Google sign-in:
 
 1. Create a Google OAuth client and add `https://<project-ref>.supabase.co/auth/v1/callback` as an authorized redirect URI in Google Cloud.
 2. Enable Google under Supabase Authentication → Providers and enter that OAuth client's ID and secret.
-3. Keep the site URL at `https://cadence-app-orpin.vercel.app/` and add `https://cadence-app-orpin.vercel.app/app` and `http://127.0.0.1:5173/app` to Supabase's allowed redirect URLs.
+3. Keep the site URL at `https://cadence-app-orpin.vercel.app/` and add `https://cadence-app-orpin.vercel.app/**` and `http://127.0.0.1:5173/**` to Supabase's allowed redirect URLs.
 
 Keep the Google client secret in Supabase; it does not belong in the frontend `.env`.
 
 ## Currency preferences
 
-Cadence supports common global currencies and formats amounts with `Intl.NumberFormat`. A signed-in user's selected display currency is saved in browser storage and synced to Supabase auth metadata; amounts are reformatted but are not converted using exchange rates.
+Each subscription and monthly budget retains its billing currency; the global selector converts all app views into the chosen display currency using daily rates from `open.er-api.com`. The latest rates are cached in browser storage, with a clearly labeled built-in fallback when the API is unavailable. No account or subscription data is sent to the rate service.
+
+Before deploying this feature to an existing Supabase project, run [`supabase/billing-currency.sql`](supabase/billing-currency.sql) in the SQL Editor. Existing subscription amounts are assigned GBP by this migration. New and edited subscriptions let users select their original billing currency.
 
 For signup anti-abuse enforcement, run [`supabase/signup-validation.sql`](supabase/signup-validation.sql), then select `public.block_disallowed_signup_emails` under Supabase Authentication → Hooks → Before User Created. The client-side check improves signup feedback; the Auth Hook is required to enforce the policy against direct API requests.
 

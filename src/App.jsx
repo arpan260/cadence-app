@@ -15,7 +15,9 @@ import { categoryTotals, getActiveCount, getMonthlySpend, getTrialCount, getUpco
 import { createSubscription as insertSubscription, deleteSubscription as removeSubscription, fetchSubscriptions, updateSubscription as persistSubscription } from "./lib/subscriptionsApi.js";
 import { isSupabaseConfigured, supabase } from "./lib/supabase.js";
 import { DEFAULT_CURRENCY, formatUserName, isCurrencyCode } from "./utils/format.js";
+import { convertCurrencyAmount } from "./utils/exchangeRates.js";
 import usePwaInstall from "./hooks/usePwaInstall.js";
+import useExchangeRates from "./hooks/useExchangeRates.js";
 
 const LandingPage = lazy(() => import("./components/LandingPage.jsx"));
 const PrivacyPage = lazy(() => import("./components/PrivacyPage.jsx"));
@@ -49,6 +51,16 @@ export default function App() {
   const userId = session?.user?.id;
   const userEmail = session?.user?.email ?? "";
   const userName = formatUserName(userEmail);
+  const exchangeRateState = useExchangeRates(pathname === "/app" && Boolean(session));
+  const exchangeRates = exchangeRateState.data;
+  const displaySubscriptions = useMemo(() => subscriptions.map((subscription) => {
+    const billingCurrency = subscription.billingCurrency || DEFAULT_CURRENCY;
+    return {
+      ...subscription,
+      baseAmount: Number(subscription.amount),
+      amount: convertCurrencyAmount(Number(subscription.amount), billingCurrency, currency, exchangeRates.rates),
+    };
+  }), [subscriptions, currency, exchangeRates]);
 
   useEffect(() => {
     if (!userId || !supabase) return undefined;
@@ -153,12 +165,12 @@ export default function App() {
     return () => { active = false; };
   }, [userId, retryFetch]);
 
-  const monthlySpend = useMemo(() => getMonthlySpend(subscriptions), [subscriptions]);
+  const monthlySpend = useMemo(() => getMonthlySpend(displaySubscriptions), [displaySubscriptions]);
   const activeCount = useMemo(() => getActiveCount(subscriptions), [subscriptions]);
   const trialCount = useMemo(() => getTrialCount(subscriptions), [subscriptions]);
-  const categoryBreakdown = useMemo(() => categoryTotals(subscriptions), [subscriptions]);
-  const upcoming = useMemo(() => getUpcomingRenewalSummary(subscriptions), [subscriptions]);
-  const selectedSubscription = subscriptions.find((subscription) => subscription.id === selectedSubscriptionId) ?? null;
+  const categoryBreakdown = useMemo(() => categoryTotals(displaySubscriptions), [displaySubscriptions]);
+  const upcoming = useMemo(() => getUpcomingRenewalSummary(displaySubscriptions), [displaySubscriptions]);
+  const selectedSubscription = displaySubscriptions.find((subscription) => subscription.id === selectedSubscriptionId) ?? null;
 
   const closeDrawer = useCallback(() => setSelectedSubscriptionId(null), []);
   const closeModal = useCallback(() => setModalOpen(false), []);
@@ -305,12 +317,17 @@ export default function App() {
           onAdd={() => setModalOpen(true)}
           onMenuOpen={() => setSidebarOpen(true)}
           addDisabled={subscriptionsLoading || subscriptionsLoadError}
-          subscriptions={subscriptions}
+          subscriptions={displaySubscriptions}
           currency={currency}
           onCurrencyChange={changeCurrency}
           onSelectSubscription={setSelectedSubscriptionId}
         />
         <main>
+          {exchangeRateState.warning && (
+            <div className="mx-4 mt-4 rounded-lg border border-amber-200 bg-amber-50 px-3.5 py-3 text-[11px] leading-5 text-amber-800 sm:mx-7 lg:mx-9" role="status">
+              {exchangeRateState.warning}
+            </div>
+          )}
           {requestError && (
             <div className="mx-4 mt-4 flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-3 text-[11px] leading-5 text-rose-700 sm:mx-7 lg:mx-9" role="alert">
               <AlertCircle size={15} className="mt-0.5 shrink-0" />
@@ -332,7 +349,7 @@ export default function App() {
             </section>
           ) : page === "Overview" ? (
             <Overview
-              subscriptions={subscriptions}
+              subscriptions={displaySubscriptions}
               currency={currency}
               monthlySpend={monthlySpend}
               upcomingCount={upcoming.count}
@@ -346,18 +363,19 @@ export default function App() {
               onSelectSubscription={setSelectedSubscriptionId}
             />
           ) : page === "Analytics" ? (
-            <AnalyticsView subscriptions={subscriptions} currency={currency} />
+            <AnalyticsView subscriptions={displaySubscriptions} currency={currency} />
           ) : page === "Calendar" ? (
-            <CalendarView subscriptions={subscriptions} currency={currency} onSelectSubscription={setSelectedSubscriptionId} />
+            <CalendarView subscriptions={displaySubscriptions} currency={currency} onSelectSubscription={setSelectedSubscriptionId} />
           ) : (
-            page === "Settings" ? <SettingsView userName={userName} userEmail={userEmail} subscriptions={subscriptions} currency={currency} /> : page === "Subscriptions" ? <SubscriptionsView subscriptions={subscriptions} search={search} currency={currency} onSelectSubscription={setSelectedSubscriptionId} onAdd={() => setModalOpen(true)} /> : <PlaceholderPage page={page} onBack={() => navigate("Overview")} />
+            page === "Settings" ? <SettingsView userName={userName} userEmail={userEmail} subscriptions={displaySubscriptions} currency={currency} rates={exchangeRates.rates} exchangeRateDate={exchangeRates.asOf} /> : page === "Subscriptions" ? <SubscriptionsView subscriptions={displaySubscriptions} search={search} currency={currency} onSelectSubscription={setSelectedSubscriptionId} onAdd={() => setModalOpen(true)} /> : <PlaceholderPage page={page} onBack={() => navigate("Overview")} />
           )}
         </main>
       </div>
-      <AddSubscriptionModal open={modalOpen} onClose={closeModal} onAdd={addSubscription} currency={currency} />
+      <AddSubscriptionModal open={modalOpen} onClose={closeModal} onAdd={addSubscription} currency={currency} rates={exchangeRates.rates} />
       <SubscriptionDrawer
         subscription={selectedSubscription}
         currency={currency}
+        rates={exchangeRates.rates}
         onClose={closeDrawer}
         onUpdate={updateSubscription}
         onToggleStatus={toggleSubscriptionStatus}

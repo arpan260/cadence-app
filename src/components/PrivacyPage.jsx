@@ -57,6 +57,7 @@ export default function PrivacyPage() {
             <p><strong className="font-semibold text-gray-800">Supabase</strong> provides authentication and the PostgreSQL database used for account and subscription data. Subscription access is protected by database row-level security policies that scope records to the signed-in user.</p>
             <p><strong className="font-semibold text-gray-800">Google</strong> handles Google Sign-In and supplies the account information returned through that sign-in flow. The site also loads the Inter font from Google Fonts, which may receive standard connection information when your browser requests the font.</p>
             <p><strong className="font-semibold text-gray-800">Vercel</strong> hosts and delivers the Cadence website and may process standard request information as part of hosting, security, and diagnostics.</p>
+            <p><strong className="font-semibold text-gray-800">Exchange rates</strong> are retrieved from the public <code>open.er-api.com</code> endpoint using EUR as a fixed base currency. These requests do not include account or subscription information; the returned rates are cached in browser local storage for offline use.</p>
             <p>
               These providers process information under their own privacy terms:
               {" "}<a className="font-medium text-indigo-600 hover:text-indigo-700" href="https://supabase.com/privacy" target="_blank" rel="noreferrer">Supabase</a>,
@@ -67,7 +68,7 @@ export default function PrivacyPage() {
           </PolicySection>
 
           <PolicySection title="Cookies, browser storage, and security">
-            <p>The sign-in session is persisted in browser storage by the Supabase client so you can remain signed in. Cadence also uses browser local storage for the workspace name, preferred display currency, and monthly budget preference described above. The app does not include a third-party advertising or web-analytics tracker.</p>
+            <p>The sign-in session is persisted in browser storage by the Supabase client so you can remain signed in. Cadence also uses browser local storage for the workspace name, preferred display currency, monthly budget preference, and cached exchange rates described above. The app does not include a third-party advertising or web-analytics tracker.</p>
             <p>Cadence uses HTTPS for connections to the production site and relies on Supabase authentication, access controls, and row-level security to protect account data. No method of internet transmission or storage can be guaranteed completely secure, so keep your sign-in credentials private and sign out on shared devices.</p>
           </PolicySection>
 
