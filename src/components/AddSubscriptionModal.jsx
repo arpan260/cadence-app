@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { SERVICE_PRESETS, getServicePresentation } from "../data/servicePresets.js";
+import ServiceIcon from "./ServiceIcon.jsx";
 import { getCurrencySymbol } from "../utils/format.js";
 
 const categoryStyles = {
@@ -139,7 +140,7 @@ export default function AddSubscriptionModal({ open, onClose, onAdd, currency = 
             {serviceSuggestionsOpen && (
               <div id="service-preset-list" role="listbox" className="absolute inset-x-0 top-full z-30 mt-1 max-h-56 overflow-y-auto rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl">
                 {filteredPresets.map((preset) => {
-                  const { Icon, color } = getServicePresentation(preset.name, preset.category);
+                  const { color } = getServicePresentation(preset.name, preset.category);
                   return (
                     <button
                       key={preset.name}
@@ -153,7 +154,7 @@ export default function AddSubscriptionModal({ open, onClose, onAdd, currency = 
                       className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition hover:bg-gray-50"
                     >
                       <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${color}`} aria-hidden="true">
-                        <Icon size={16} />
+                        <ServiceIcon name={preset.name} category={preset.category} size={16} />
                       </span>
                       <span className="min-w-0 flex-1 break-words text-[11px] font-medium text-gray-800">{preset.name}</span>
                       <span className={`shrink-0 rounded-full px-2 py-1 text-[9px] font-medium ${categoryStyles[preset.category]}`}>
@@ -172,7 +173,7 @@ export default function AddSubscriptionModal({ open, onClose, onAdd, currency = 
                       className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left transition hover:bg-gray-50"
                     >
                       <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${customPresentation.color}`} aria-hidden="true">
-                        <customPresentation.Icon size={16} />
+                        <ServiceIcon name={form.name} category={form.category} size={16} />
                       </span>
                       <span className="min-w-0 flex-1 break-words text-[11px] text-gray-700">Use “{form.name}” as a custom service</span>
                       <span className={`shrink-0 rounded-full px-2 py-1 text-[9px] font-medium ${categoryStyles[form.category]}`}>

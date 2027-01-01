@@ -67,7 +67,7 @@ export default function PrivacyPage() {
           </PolicySection>
 
           <PolicySection title="Cookies, browser storage, and security">
-            <p>The sign-in session is persisted in browser storage by the Supabase client so you can remain signed in. Cadence also uses browser local storage for the workspace name and monthly budget preference described above. The app does not include a third-party advertising or web-analytics tracker.</p>
+            <p>The sign-in session is persisted in browser storage by the Supabase client so you can remain signed in. Cadence also uses browser local storage for the workspace name, preferred display currency, and monthly budget preference described above. The app does not include a third-party advertising or web-analytics tracker.</p>
             <p>Cadence uses HTTPS for connections to the production site and relies on Supabase authentication, access controls, and row-level security to protect account data. No method of internet transmission or storage can be guaranteed completely secure, so keep your sign-in credentials private and sign out on shared devices.</p>
           </PolicySection>
 

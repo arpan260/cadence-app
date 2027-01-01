@@ -8,6 +8,7 @@ import {
   X,
 } from "lucide-react";
 import { getServicePresentation } from "../data/servicePresets.js";
+import ServiceIcon from "./ServiceIcon.jsx";
 import { formatCurrency, formatDate, getCurrencySymbol } from "../utils/format.js";
 
 const categoryStyles = {
@@ -160,7 +161,6 @@ export default function SubscriptionDrawer({
   };
 
   const service = subscription ? getServicePresentation(subscription.name, subscription.category) : null;
-  const ServiceIcon = service?.Icon;
 
   return (
     <div
@@ -183,7 +183,7 @@ export default function SubscriptionDrawer({
           <>
             <header className="flex items-start gap-3 border-b border-gray-100 px-5 py-5 sm:px-6">
               <span className={`mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-xl ${service.color}`}>
-                <ServiceIcon size={19} strokeWidth={2} />
+                <ServiceIcon name={subscription.name} category={subscription.category} size={19} strokeWidth={2} />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">

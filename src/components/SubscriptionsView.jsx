@@ -1,6 +1,7 @@
 ﻿import { useState } from "react";
 import { MoreHorizontal, Plus } from "lucide-react";
 import { getServicePresentation } from "../data/servicePresets.js";
+import ServiceIcon from "./ServiceIcon.jsx";
 import { formatCurrency, formatDate } from "../utils/format.js";
 
 const categoryStyles = {
@@ -91,7 +92,6 @@ export default function SubscriptionsView({ subscriptions = [], search = "", cur
             <tbody>
               {filteredSubscriptions.map((subscription) => {
                 const service = getServicePresentation(subscription.name, subscription.category);
-                const ServiceIcon = service.Icon;
                 return (
                   <tr
                     key={subscription.id}
@@ -109,7 +109,7 @@ export default function SubscriptionsView({ subscriptions = [], search = "", cur
                     <td className="whitespace-nowrap py-3.5 pl-5 pr-4" data-label="Service">
                       <div className="flex items-center gap-2.5">
                         <span className={`grid h-7 w-7 shrink-0 place-items-center rounded-md ${service.color}`}>
-                          <ServiceIcon size={14} strokeWidth={2} />
+                          <ServiceIcon name={subscription.name} category={subscription.category} size={14} strokeWidth={2} />
                         </span>
                         <span className="min-w-0 break-words text-[11px] font-semibold text-gray-800">{subscription.name}</span>
                       </div>
