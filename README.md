@@ -4,6 +4,8 @@ Cadence helps individuals and teams see recurring costs clearly. Track subscript
 
 **Live demo:** [Cadence on Vercel](https://cadence-app-orpin.vercel.app/)
 
+**Privacy policy:** [Cadence Privacy Policy](https://cadence-app-orpin.vercel.app/privacy)
+
 ## Features
 
 - At-a-glance dashboard with monthly spend, upcoming renewals, and active subscription KPIs.
@@ -13,6 +15,7 @@ Cadence helps individuals and teams see recurring costs clearly. Track subscript
 - Interactive monthly renewal calendar with recurring monthly charges and direct access to subscription details.
 - Supabase email/password authentication and user-scoped subscription CRUD.
 - Google OAuth sign-in through Supabase Auth.
+- Public product landing page and privacy policy.
 - PostgreSQL Row-Level Security (RLS) policies to protect each user's subscription data.
 - Installable Progressive Web App with browser install prompts and iOS Home Screen instructions.
 - Responsive layout for desktop, tablet, and mobile.

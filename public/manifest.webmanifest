@@ -3,7 +3,7 @@
   "name": "Cadence — Subscription & Recurring Expense Tracker",
   "short_name": "Cadence",
   "description": "Track subscriptions, plan renewals, and understand recurring spend.",
-  "start_url": "/",
+  "start_url": "/app",
   "scope": "/",
   "display": "standalone",
   "background_color": "#F9FAFB",

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { AlertCircle, LoaderCircle, RefreshCw } from "lucide-react";
 import AddSubscriptionModal from "./components/AddSubscriptionModal.jsx";
 import AnalyticsView from "./components/AnalyticsView.jsx";
@@ -17,8 +17,16 @@ import { isSupabaseConfigured, supabase } from "./lib/supabase.js";
 import { formatUserName } from "./utils/format.js";
 import usePwaInstall from "./hooks/usePwaInstall.js";
 
+const LandingPage = lazy(() => import("./components/LandingPage.jsx"));
+const PrivacyPage = lazy(() => import("./components/PrivacyPage.jsx"));
+
+function PublicPageFallback() {
+  return <main className="grid min-h-screen place-items-center bg-[#F9FAFB] text-xs text-gray-500">Loading Cadence…</main>;
+}
+
 export default function App() {
   const pwaInstall = usePwaInstall();
+  const pathname = window.location.pathname.replace(/\/+$/, "") || "/";
   const [page, setPage] = useState("Overview");
   const [subscriptions, setSubscriptions] = useState([]);
   const [search, setSearch] = useState("");
@@ -37,6 +45,24 @@ export default function App() {
   const userId = session?.user?.id;
   const userEmail = session?.user?.email ?? "";
   const userName = formatUserName(userEmail);
+
+  useEffect(() => {
+    const isPrivacyPage = pathname === "/privacy";
+    document.title = isPrivacyPage
+      ? "Privacy Policy | Cadence"
+      : pathname === "/"
+        ? "Cadence — Subscription & Recurring Expense Tracker"
+        : "Cadence — Subscription workspace";
+    const description = document.querySelector('meta[name="description"]');
+    if (description) {
+      description.setAttribute(
+        "content",
+        isPrivacyPage
+          ? "Read how Cadence handles account, Google Sign-In, and subscription information."
+          : "Track recurring subscriptions, understand spending, and stay ahead of upcoming renewals with Cadence.",
+      );
+    }
+  }, [pathname]);
 
   useEffect(() => {
     if (!isSupabaseConfigured || !supabase) return undefined;
@@ -66,6 +92,12 @@ export default function App() {
       authSubscription.unsubscribe();
     };
   }, []);
+
+  useEffect(() => {
+    if (!authLoading && session && pathname === "/login") {
+      window.location.replace("/app");
+    }
+  }, [authLoading, pathname, session]);
 
   useEffect(() => {
     let active = true;
@@ -191,6 +223,13 @@ export default function App() {
     setSearch("");
   };
 
+  if (pathname === "/privacy") {
+    return <Suspense fallback={<PublicPageFallback />}><PrivacyPage /></Suspense>;
+  }
+  if (pathname === "/" || (pathname !== "/login" && pathname !== "/app")) {
+    return <Suspense fallback={<PublicPageFallback />}><LandingPage hasSession={Boolean(session)} /></Suspense>;
+  }
+
   if (authLoading) {
     return (
       <main className="grid min-h-screen place-items-center bg-[#F9FAFB] text-gray-600">
@@ -199,7 +238,7 @@ export default function App() {
     );
   }
 
-  if (!session) return <AuthPage initialError={authError} install={pwaInstall} />;
+  if (pathname === "/login" || !session) return <AuthPage initialError={authError} install={pwaInstall} />;
 
   return (
     <div className="min-h-screen bg-[#F9FAFB] text-gray-900">

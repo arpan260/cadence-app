@@ -159,6 +159,7 @@ export default function AuthPage({ initialError = "", install }) {
         </section>
         <InstallAppButton install={install} variant="auth" />
         <p className="mt-5 text-center text-[10px] text-gray-400">Your workspace data is private to your account.</p>
+        <p className="mt-3 text-center text-[10px] text-gray-400"><a href="/privacy" className="hover:text-gray-700">Privacy policy</a><span className="mx-2">·</span><a href="/" className="hover:text-gray-700">Cadence home</a></p>
       </div>
     </main>
   );
