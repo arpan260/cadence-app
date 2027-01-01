@@ -2,6 +2,7 @@ import { useState } from "react";
 import { AlertCircle, ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import InstallAppButton from "./InstallAppButton.jsx";
 import { isSupabaseConfigured, supabase } from "../lib/supabase.js";
+import { getSignupEmailError } from "../utils/signupValidation.js";
 
 export default function AuthPage({ initialError = "", install }) {
   const [mode, setMode] = useState("sign-in");
@@ -11,6 +12,8 @@ export default function AuthPage({ initialError = "", install }) {
   const [error, setError] = useState(initialError);
   const [notice, setNotice] = useState("");
   const [submitting, setSubmitting] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
+  const isSubmitting = submitting || googleSubmitting;
   const signingUp = mode === "sign-up";
 
   const submit = async (event) => {
@@ -21,6 +24,14 @@ export default function AuthPage({ initialError = "", install }) {
     if (!isSupabaseConfigured || !supabase) {
       setError("Add your Supabase project URL and publishable key to .env, then restart the dev server.");
       return;
+    }
+
+    if (signingUp) {
+      const emailError = getSignupEmailError(email);
+      if (emailError) {
+        setError(emailError);
+        return;
+      }
     }
 
     setSubmitting(true);
@@ -37,6 +48,30 @@ export default function AuthPage({ initialError = "", install }) {
       setError(requestError.message || "Authentication failed. Please try again.");
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const signInWithGoogle = async () => {
+    setError("");
+    setNotice("");
+
+    if (!isSupabaseConfigured || !supabase) {
+      setError("Add your Supabase project URL and publishable key to .env, then restart the dev server.");
+      return;
+    }
+
+    setGoogleSubmitting(true);
+    try {
+      const { error: authError } = await supabase.auth.signInWithOAuth({
+        provider: "google",
+        options: { redirectTo: window.location.origin },
+      });
+
+      if (authError) throw authError;
+    } catch (requestError) {
+      setError(requestError.message || "Google sign-in failed. Please try again.");
+    } finally {
+      setGoogleSubmitting(false);
     }
   };
 
@@ -94,15 +129,30 @@ export default function AuthPage({ initialError = "", install }) {
                 </button>
               </div>
             </label>
-            <button className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-70" type="submit" disabled={submitting}>
-              {submitting ? "Please wait…" : signingUp ? "Create account" : "Sign in"}
-              {!submitting && <ArrowRight size={15} />}
+            <button className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-70" type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Please wait…" : signingUp ? "Create account" : "Sign in"}
+              {!isSubmitting && <ArrowRight size={15} />}
             </button>
           </form>
 
+          <div className="my-5 flex items-center gap-3" aria-hidden="true">
+            <span className="h-px flex-1 bg-gray-200" />
+            <span className="text-[9px] font-semibold tracking-[0.1em] text-gray-400">OR CONTINUE WITH</span>
+            <span className="h-px flex-1 bg-gray-200" />
+          </div>
+          <button
+            className="inline-flex h-10 w-full items-center justify-center gap-2.5 rounded-lg border border-gray-200 bg-white px-4 text-xs font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-wait disabled:opacity-70"
+            type="button"
+            onClick={signInWithGoogle}
+            disabled={isSubmitting}
+          >
+            <span className="grid h-5 w-5 place-items-center rounded-full border border-gray-200 text-[13px] font-bold text-[#4285F4]" aria-hidden="true">G</span>
+            {googleSubmitting ? "Connecting to Google…" : "Continue with Google"}
+          </button>
+
           <p className="mt-5 text-center text-xs text-gray-500">
             {signingUp ? "Already have an account?" : "New to Cadence?"}{" "}
-            <button className="font-semibold text-indigo-600 hover:text-indigo-700" onClick={() => changeMode(signingUp ? "sign-in" : "sign-up")}>
+            <button className="font-semibold text-indigo-600 hover:text-indigo-700 disabled:opacity-50" onClick={() => changeMode(signingUp ? "sign-in" : "sign-up")} disabled={isSubmitting}>
               {signingUp ? "Sign in" : "Create account"}
             </button>
           </p>

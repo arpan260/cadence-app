@@ -12,6 +12,7 @@ Cadence helps individuals and teams see recurring costs clearly. Track subscript
 - Analytics view with annualized commitments, category breakdowns, and a six-month spend projection.
 - Interactive monthly renewal calendar with recurring monthly charges and direct access to subscription details.
 - Supabase email/password authentication and user-scoped subscription CRUD.
+- Google OAuth sign-in through Supabase Auth.
 - PostgreSQL Row-Level Security (RLS) policies to protect each user's subscription data.
 - Installable Progressive Web App with browser install prompts and iOS Home Screen instructions.
 - Responsive layout for desktop, tablet, and mobile.
@@ -50,6 +51,16 @@ VITE_SUPABASE_ANON_KEY=<publishable-key>
 ```
 
 In the Supabase SQL Editor, run [`supabase/schema.sql`](supabase/schema.sql) to create the subscriptions table and enable its user-scoped RLS policies. Keep `.env` local; it is ignored by Git.
+
+To enable Google sign-in:
+
+1. Create a Google OAuth client and add `https://<project-ref>.supabase.co/auth/v1/callback` as an authorized redirect URI in Google Cloud.
+2. Enable Google under Supabase Authentication → Providers and enter that OAuth client's ID and secret.
+3. Add `https://cadence-app-orpin.vercel.app/` and `http://127.0.0.1:5173/` to Supabase's allowed redirect URLs.
+
+Keep the Google client secret in Supabase; it does not belong in the frontend `.env`.
+
+For signup anti-abuse enforcement, run [`supabase/signup-validation.sql`](supabase/signup-validation.sql), then select `public.block_disallowed_signup_emails` under Supabase Authentication → Hooks → Before User Created. The client-side check improves signup feedback; the Auth Hook is required to enforce the policy against direct API requests.
 
 ### Run the app
 
